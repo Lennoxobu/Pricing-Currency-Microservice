@@ -1,0 +1,7 @@
+Test Strategy
+
+The goal is to thoroughly test every operation defined in the interfaces and their
+DefaultPricing&CurrencyService implementation:
+
+
+

@@ -1,0 +1,14 @@
+1. Define other domain events such as: PriceRuleCreated, PriceRuleUpdated, FXRuleCreated etc
+2. Implement event handlers to process these events and update the VotePrice accordingly
+3. Integrate with external systems (e.g., Order service and payment service) to send vote price  based on these events
+4. Implement a mechanism to store and retrieve pricing policy data, such as a database or in-memory storage
+5. Add validation and error handling to ensure data integrity and handle edge cases
+6. Write unit tests and integration tests to ensure the correctness of the domain logic and event handling
+8. Explore the use of CQRS (Command Query Responsibility Segregation) to separate read and write operations for better scalability
+9. Implement security measures to protect pricing policy data, such as encryption and access control
+10. Document the domain model and event handling process for future reference and onboarding of new developers
+11. Set up monitoring and logging to track the performance and health of the pricing and currency microservice
+12. Plan for scalability and load balancing to handle increased traffic and pricing policy growth
+13. Explore the use of domain-driven design (DDD) principles to further refine the domain model and ensure it aligns with business requirements
+18. Explore the use of GraphQL for more flexible and efficient querying of pricing policy data
+19. Set up a CI/CD pipeline to automate the deployment and testing of the pricing and currency microservice

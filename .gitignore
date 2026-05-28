@@ -1,0 +1,17 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Environment-dependent path to Maven home directory
+/mavenHomeManager.xml
+
+
+# Claude files
+
+/CLAUDE.md
+/.claude
+/claude_history_convos
+/.idea
+
+
+
+

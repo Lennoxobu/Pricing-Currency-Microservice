@@ -1,0 +1,77 @@
+
+
+
+Pricing and Currency Feature Strategy
+
+Brief Overview 1.1
+
+The pricing and currency services manages the Pricing rule sets for the golibe FX platform
+    -- The service handles the pricing and currency life cycle management for the festivals  based on the data it receives from the Event service or the UI (Front end)
+    -- It's Responsiblites include
+        - Creation , Update , Deletion and Validation of the price rule set for the platform
+        - Promotion life cycle management (During creation, update)
+        - Currency Conversion Operations ( During creation , update)
+
+
+
+
+Functional Use Cases (Primary) 1.2
+
+-- UC1: Create Price Rule
+    - Description: Set price for new event
+    - Primary Actors: Admin , Organizer (possible via Event service)
+
+-- UC2: Update Price Rule
+    - Description: Modify voteprice , currency or apply promotion to an existing price rule
+    - Primary Actors: Admin , User (possible via Event service or UI)
+
+-- UC3: Activate  Price Rule
+    - Description: Enable price rule to be available for retrieval by the end user , based on event . This can be actioned manually or based on a condition for example
+     a timed event (eg. 03/12/25 : Price rule to be active) or price available for Users (based on if client has a user profile)
+    - Actor: Admin , Event service
+
+
+-- UC4: Deactivate Price Rule
+    - Description: This is the reverse of Activate Price Rule , hides price rule for retrieval by the end user , based on event / condition.
+    - Actor: Admin , Event service
+
+
+-- UC5: Apply promotion to Price Rule
+    - Description: Apply existing or new promotion to price rule thus modifying the rule itself (triggering UC2)
+    - Actor: Admin , User
+
+-- UC6: Apply Cap to VotePrice
+    - Description: Applies cap to voteprice or an existing Price rule or on creation , this UC possibly triggers UC1 or UC2  based on the situation
+    - Actor: Admin , Event service , Organizer
+
+-- UC7: Currency Exchange
+    - Description: Resolves currency value differences  for accepted currencies for price rule
+    - Actor: Pricing & Currency Service , Order service & Payment service
+
+-- UC8: Create Promotion
+    - Description: Creates a new promotion in the form of a coupon , all promotions are coupons
+    - Actor: Admin , Organizer
+
+-- UC9: Update Promotion
+    - Description: Modifies details of existing promotion  (Percentage , Value , Name  , Currencies etc )
+    - Actors: Admin , Organizer
+
+-- UC10: Activate Promotion
+    - Description: Enables existing promotion to be able to applied to Price rule  . Could be based on a condition (eg date and time , User profile service)
+    - Actors: Admin , Organizer , Event Service , User profile service
+
+-- UC11: Deactivate Promotion
+    - Description: Inverse of Activate Promotion again can be based on a condition (eg date and time , user profile status)
+    - Actors: Admin , Organizer , Event Service , User profile service
+
+-- UC12: Generate Promotion Utilization report
+    - Description: Provides usage details for promotion used filtered by a set number of conditions
+    - Actors: Admin
+
+-- UC13: Check Active Promotions
+    - Description: Determine which promotions are currently active
+    - Actors: Admin , Event , Order service
+
+-- UC14: Validate Price Rule
+    - Description: Ensures integrity details of pricing rule is upheld
+    - Actors: Order Service (Domain Policy - System )
