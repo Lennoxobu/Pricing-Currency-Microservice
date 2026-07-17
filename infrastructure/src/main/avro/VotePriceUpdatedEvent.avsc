@@ -1,0 +1,91 @@
+{
+  "type": "record",
+  "name": "VotePriceUpdatedEvent",
+  "namespace": "dev.golibe_fx.pricing_currency_microservice.avro",
+  "fields": [
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "DomainEventType",
+        "symbols": ["VOTE_PRICE_UPDATED"]
+      },
+      "default": "VOTE_PRICE_UPDATED"
+    },
+    {
+      "name": "pricingPolicyId",
+      "type": "string"
+    },
+    {
+      "name": "editionId",
+      "type": "string"
+    },
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "oldPrice",
+      "type": {
+        "type": "record",
+        "name": "VotePrice",
+        "fields": [
+          {
+            "name": "price",
+            "type": {
+              "type": "record",
+              "name": "Money",
+              "fields": [
+                {
+                  "name": "currency",
+                  "type": {
+                    "type": "enum",
+                    "name": "DomainCurrency",
+                    "symbols": ["GBP", "USD", "NGN", "CAD"]
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "type": "bytes",
+                    "logicalType": "decimal",
+                    "precision": 19,
+                    "scale": 4
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "minQty",
+            "type": "int"
+          },
+          {
+            "name": "stepQty",
+            "type": "int"
+          },
+          {
+            "name": "cap",
+            "type": ["null", "int"],
+            "default": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "newPrice",
+      "type": "VotePrice"
+    },
+    {
+      "name": "changeType",
+      "type": "string"
+    }
+  ]
+}

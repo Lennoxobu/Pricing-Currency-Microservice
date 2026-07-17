@@ -1,0 +1,44 @@
+{
+  "type": "record",
+  "name": "CurrencyRateUpdatedEvent",
+  "namespace": "dev.golibe_fx.pricing_currency_microservice.avro",
+  "fields": [
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "DomainEventType",
+        "symbols": ["CURRENCY_RATE_UPDATED"]
+      },
+      "default": "CURRENCY_RATE_UPDATED"
+    },
+    {
+      "name": "fromCurrency",
+      "type": {
+        "type": "enum",
+        "name": "DomainCurrency",
+        "symbols": ["GBP", "USD", "NGN", "CAD"]
+      }
+    },
+    {
+      "name": "toCurrency",
+      "type": "DomainCurrency"
+    },
+    {
+      "name": "rate",
+      "type": {
+        "type": "bytes",
+        "logicalType": "decimal",
+        "precision": 19,
+        "scale": 4
+      }
+    }
+  ]
+}

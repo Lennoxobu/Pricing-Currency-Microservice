@@ -1,0 +1,71 @@
+name: PriceRuleCreatedEvent
+type: record
+namespace: dev.golibe-fx.pricing_currency_microservice.avro
+fields: [
+        {},
+        {},
+    ]
+
+{
+  "type": "record",
+  "name": "UserProfileCreatedEvent",
+  "namespace": "dev.golibe_fx.user_profile_microservice.avro",
+  "fields": [
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "DomainEventType",
+        "symbols": ["USER_PROFILE_CREATED" ]
+      },
+      "default": "USER_PROFILE_CREATED"
+    },
+    {
+      "name": "userId",
+      "type": "string"
+    }
+  ]
+}
+
+  Domain Events List
+
+  Pricing Policy events
+
+
+ - PriceRuleActivatedEvent
+ - PriceRuleCreatedEvent
+ - PriceRuleDeletedEvent
+ - PriceRuleDeactivatedEvent
+ - PriceRuleUpdatedEvent
+
+
+
+
+ Promotion Events list
+
+ - PromoCreatedEvent
+ - PromoExpiredEvent
+ - PromoRedeemEvent
+ - PromoUpdatedEvent
+ - PromoAppliedToPriceEvent
+
+
+
+ VotePrice Events list
+
+
+ - VotePriceCapRemovedEvent
+ - VotePriceUpdatedEvent
+
+
+
+ Currency Event list
+
+ - CurrencyRateUpdatedEvent

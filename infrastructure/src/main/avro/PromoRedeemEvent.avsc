@@ -1,0 +1,35 @@
+{
+  "type": "record",
+  "name": "PromoRedeemEvent",
+  "namespace": "dev.golibe_fx.pricing_currency_microservice.avro",
+  "fields": [
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "DomainEventType",
+        "symbols": ["PROMO_REDEEMED"]
+      },
+      "default": "PROMO_REDEEMED"
+    },
+    {
+      "name": "couponCode",
+      "type": "string"
+    },
+    {
+      "name": "couponName",
+      "type": "string"
+    },
+    {
+      "name": "timesUsed",
+      "type": "int"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "type": "record",
+  "name": "PriceRuleDeactivatedEvent",
+  "namespace": "dev.golibe_fx.pricing_currency_microservice.avro",
+  "fields": [
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "DomainEventType",
+        "symbols": ["PRICE_RULE_DEACTIVATED"]
+      },
+      "default": "PRICE_RULE_DEACTIVATED"
+    },
+    {
+      "name": "pricingPolicyId",
+      "type": "string"
+    },
+    {
+      "name": "editionId",
+      "type": "string"
+    },
+    {
+      "name": "eventId",
+      "type": "string"
+    }
+  ]
+}
