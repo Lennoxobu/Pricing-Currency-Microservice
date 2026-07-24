@@ -12,11 +12,7 @@
     },
     {
       "name": "eventType",
-      "type": {
-        "type": "enum",
-        "name": "DomainEventType",
-        "symbols": ["VOTE_PRICE_UPDATED"]
-      },
+      "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainEventType",
       "default": "VOTE_PRICE_UPDATED"
     },
     {
@@ -45,11 +41,7 @@
               "fields": [
                 {
                   "name": "currency",
-                  "type": {
-                    "type": "enum",
-                    "name": "DomainCurrency",
-                    "symbols": ["GBP", "USD", "NGN", "CAD"]
-                  }
+                  "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainCurrency"
                 },
                 {
                   "name": "value",

@@ -18,13 +18,20 @@ module infrastructure {
     requires spring.kafka;
     requires spring.context;
     requires spring.core;
+    requires spring.beans;
+
 
 
 
     // Spring Boot
     requires spring.boot;
     requires spring.boot.autoconfigure;
-
+    requires kafka.schema.registry.client;
+    requires org.slf4j;
+    requires spring.data.jpa;
+    requires reactor.core;
+    requires static lombok;
+    requires jakarta.persistence;
 
 
 }

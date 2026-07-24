@@ -12,11 +12,7 @@
     },
     {
       "name": "eventType",
-      "type": {
-        "type": "enum",
-        "name": "DomainEventType",
-        "symbols": ["PROMO_EXPIRED"]
-      },
+      "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainEventType",
       "default": "PROMO_EXPIRED"
     },
     {

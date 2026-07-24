@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  */
 
 @Component
-public class EventMapperRegistry {
+public class EventMapperRegistry  {
 
 
     private final Map<Class<? extends DomainEvent>, AvroEventMapper<? extends DomainEvent>> exactRegistry = new HashMap<>();

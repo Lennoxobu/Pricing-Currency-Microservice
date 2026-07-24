@@ -29,7 +29,4 @@ public interface AvroEventMapper <T extends DomainEvent>  {
 
     SpecificRecord toAvro(T event);
 
-
-
-
 }

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -117,11 +118,14 @@ public class CouponsTest {
         Optional<Long> percentOff = Optional.of(20L);
         Optional<Date> startDate = Optional.of(validStartDate);
         Optional<Date> endDate = Optional.of(validEndDate);
+        Instant createdAt = Instant.parse("2025-01-01T00:00:00Z");
+        Instant updatedAt = Instant.parse("2025-06-01T00:00:00Z");
 
         Coupons coupon = Coupons.rehydrate(
                 knownId, VALID_CODE, VALID_NAME, VALID_TYPE,
                 amountOff, percentOff, startDate, endDate,
-                VALID_MAX_USERS, VALID_TIMES_USED, VALID_CURRENCIES, true
+                VALID_MAX_USERS, VALID_TIMES_USED, VALID_CURRENCIES, true,
+                createdAt, updatedAt
         );
 
         assertThat(coupon.getId()).isEqualTo(knownId);
@@ -136,6 +140,8 @@ public class CouponsTest {
         assertThat(coupon.getTimes_used()).isEqualTo(VALID_TIMES_USED);
         assertThat(coupon.getCurrencies_allowed()).isEqualTo(VALID_CURRENCIES);
         assertThat(coupon.isActive()).isTrue();
+        assertThat(coupon.getCreatedAt()).isEqualTo(createdAt);
+        assertThat(coupon.getUpdatedAt()).isEqualTo(updatedAt);
     }
 
     @Test
@@ -146,7 +152,8 @@ public class CouponsTest {
         Coupons coupon = Coupons.rehydrate(
                 knownId, VALID_CODE, VALID_NAME, VALID_TYPE,
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                VALID_MAX_USERS, 0, VALID_CURRENCIES, false
+                VALID_MAX_USERS, 0, VALID_CURRENCIES, false,
+                Instant.now(), Instant.now()
         );
 
         assertThat(coupon.pullUncommittedEvents()).isEmpty();
@@ -383,12 +390,14 @@ public class CouponsTest {
         Coupons sameIdentity1 = Coupons.rehydrate(
                 sharedId, VALID_CODE, VALID_NAME, VALID_TYPE,
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                VALID_MAX_USERS, 0, VALID_CURRENCIES, false
+                VALID_MAX_USERS, 0, VALID_CURRENCIES, false,
+                Instant.now(), Instant.now()
         );
         Coupons sameIdentity2 = Coupons.rehydrate(
                 sharedId, VALID_CODE, VALID_NAME, VALID_TYPE,
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                VALID_MAX_USERS, 0, VALID_CURRENCIES, false
+                VALID_MAX_USERS, 0, VALID_CURRENCIES, false,
+                Instant.now(), Instant.now()
         );
         Coupons differentIdentity = Coupons.createNew(VALID_CODE, VALID_NAME, VALID_TYPE, VALID_MAX_USERS);
 
@@ -406,12 +415,14 @@ public class CouponsTest {
         Coupons coupon1 = Coupons.rehydrate(
                 sharedId, VALID_CODE, VALID_NAME, VALID_TYPE,
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                VALID_MAX_USERS, 0, VALID_CURRENCIES, false
+                VALID_MAX_USERS, 0, VALID_CURRENCIES, false,
+                Instant.now(), Instant.now()
         );
         Coupons coupon2 = Coupons.rehydrate(
                 sharedId, VALID_CODE, VALID_NAME, VALID_TYPE,
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                VALID_MAX_USERS, 0, VALID_CURRENCIES, false
+                VALID_MAX_USERS, 0, VALID_CURRENCIES, false,
+                Instant.now(), Instant.now()
         );
 
         assertThat(coupon1.hashCode()).isEqualTo(coupon2.hashCode());

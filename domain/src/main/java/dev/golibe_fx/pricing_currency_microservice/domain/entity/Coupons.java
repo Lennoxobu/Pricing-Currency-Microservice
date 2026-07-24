@@ -36,7 +36,7 @@ public final class Coupons {
 
     //......... Life cycle fields
 
-    private final  Instant createdAt;
+    private  Instant createdAt;
     private  Instant updatedAt;
     private final List<DomainEvent> uncommittedEvents = new ArrayList<>();
 
@@ -98,7 +98,7 @@ public final class Coupons {
 
 
     /**
-     * Factory method to create a  inactive coupon with basic parameters.
+     * Factory method to create a inactive coupon with basic parameters.
      *
      * @param code unique identifier for the coupon
      * @param name display name of the coupon
@@ -130,6 +130,8 @@ public final class Coupons {
      *  @param times_used current count of coupon usage
      *  @param currencies_allowed list of allowed currencies
      *  @param isActive whether the coupon is currently active
+     *  @param createdAt creation timestamp
+     *  @param updatedAt last update timestamp
      */
     public static Coupons  rehydrate (CouponId id,
                                       String code,
@@ -142,10 +144,16 @@ public final class Coupons {
                                       int max_users,
                                       int times_used,
                                       List<DomainCurrency> currencies_allowed,
-                                      boolean isActive) {
+                                      boolean isActive,
+                                      Instant createdAt,
+                                      Instant updatedAt) {
         Coupons coupon = new Coupons(id, code, name, type,
                 amount_off, percent_off, start_date, end_date,
                 max_users, times_used, currencies_allowed, isActive);
+
+        coupon.createdAt = createdAt;
+        coupon.updatedAt = updatedAt;
+        coupon.clearUncommittedEvents();
 
         return coupon;
 
@@ -384,6 +392,20 @@ public final class Coupons {
      */
 
     public CouponId  getId () { return this.id;}
+
+    /**
+     * Gets the creation timestamp of the coupon.
+     *
+     * @return the instant the coupon was created
+     */
+    public Instant getCreatedAt() { return createdAt; }
+
+    /**
+     * Gets the last update timestamp of the coupon.
+     *
+     * @return the instant the coupon was last updated
+     */
+    public Instant getUpdatedAt() { return updatedAt; }
 
 
 

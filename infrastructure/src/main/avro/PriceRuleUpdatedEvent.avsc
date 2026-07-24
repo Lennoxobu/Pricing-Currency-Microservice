@@ -12,11 +12,7 @@
     },
     {
       "name": "eventType",
-      "type": {
-        "type": "enum",
-        "name": "DomainEventType",
-        "symbols": ["PRICE_RULE_UPDATED"]
-      },
+      "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainEventType",
       "default": "PRICE_RULE_UPDATED"
     },
     {

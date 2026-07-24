@@ -6,6 +6,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.stereotype.Component;
 
+import dev.golibe_fx.pricing_currency_microservice.avro.*;
+
 
 @Component
 public class PriceRuleCreatedAvroMapper implements  AvroEventMapper<PriceRuleCreatedEvent> {
@@ -36,19 +38,24 @@ public class PriceRuleCreatedAvroMapper implements  AvroEventMapper<PriceRuleCre
      */
     @Override
     public SpecificRecord toAvro(PriceRuleCreatedEvent event) {
-//        return delegate.toAvro();
-        return null;
+        return delegate.toAvro(event);
     }
 
 
 
+    @Mapper (componentModel = "spring" , imports =  DomainEventType.class)
+    interface Delegate {
+        @Mapping(target = "pricingPolicyId", expression =
+                "java(domainEvent.getPricingPolicyId().getId().toString())")
+        @Mapping(target = "editionId", expression =
+                "java(domainEvent.getEditionId().getId().toString())")
+        @Mapping(target = "eventId", expression =
+                "java(domainEvent.getEventId().getId().toString())")
+        @Mapping(target = "occurredAt", expression =
+                "java(domainEvent.occurredAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS))")
+        @Mapping(target = "eventType", expression =
+                "java(DomainEventType.valueOf(domainEvent.eventType().name()))")
+       dev.golibe_fx.pricing_currency_microservice.avro.PriceRuleCreatedEvent  toAvro(PriceRuleCreatedEvent domainEvent);
 
-//    @Mapper ()
-    interface  Delegate {
-//        @Mapping(target = "userId", expression = "java(domainEvent.getUserId().toString())")
-//        @Mapping(target = "occurredAt", expression = "java(domainEvent.occurredAt().truncatedTo(java.time.temporal.ChronoUnit.MILLIS))")
-//        @Mapping(target = "eventType", expression = "java(DomainEventType.valueOf(domainEvent.eventType().name()))")
-//        toAvro(UserAddressUpdatedEvent domainEvent);
-//
     }
 }

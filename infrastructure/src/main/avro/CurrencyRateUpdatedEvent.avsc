@@ -12,24 +12,16 @@
     },
     {
       "name": "eventType",
-      "type": {
-        "type": "enum",
-        "name": "DomainEventType",
-        "symbols": ["CURRENCY_RATE_UPDATED"]
-      },
+      "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainEventType",
       "default": "CURRENCY_RATE_UPDATED"
     },
     {
       "name": "fromCurrency",
-      "type": {
-        "type": "enum",
-        "name": "DomainCurrency",
-        "symbols": ["GBP", "USD", "NGN", "CAD"]
-      }
+      "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainCurrency"
     },
     {
       "name": "toCurrency",
-      "type": "DomainCurrency"
+      "type": "dev.golibe_fx.pricing_currency_microservice.avro.DomainCurrency"
     },
     {
       "name": "rate",

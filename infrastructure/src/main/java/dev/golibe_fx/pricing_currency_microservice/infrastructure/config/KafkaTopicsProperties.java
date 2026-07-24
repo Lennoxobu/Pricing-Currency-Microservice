@@ -1,9 +1,6 @@
 package dev.golibe_fx.pricing_currency_microservice.infrastructure.config;
 //Flexible Properties Loader
 
-
-
-
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.Map;

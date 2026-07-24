@@ -1,0 +1,20 @@
+{
+  "type": "enum",
+  "name": "DomainEventType",
+  "namespace": "dev.golibe_fx.pricing_currency_microservice.avro",
+  "symbols": [
+    "PRICE_RULE_CREATED",
+    "PRICE_RULE_ACTIVATED",
+    "PRICE_RULE_DEACTIVATED",
+    "PRICE_RULE_DELETED",
+    "PRICE_RULE_UPDATED",
+    "PROMO_CREATED",
+    "PROMO_EXPIRED",
+    "PROMO_REDEEMED",
+    "PROMO_UPDATED",
+    "PROMO_APPLIED_TO_PRICE",
+    "VOTE_PRICE_CAP_REMOVED",
+    "VOTE_PRICE_UPDATED",
+    "CURRENCY_RATE_UPDATED"
+  ]
+}

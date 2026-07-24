@@ -1,0 +1,6 @@
+{
+  "type": "enum",
+  "name": "DomainCurrency",
+  "namespace": "dev.golibe_fx.pricing_currency_microservice.avro",
+  "symbols": ["GBP", "USD", "NGN", "CAD"]
+}
