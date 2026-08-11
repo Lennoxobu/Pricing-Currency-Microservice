@@ -3,7 +3,9 @@ package dev.golibe_fx.pricing_currency_microservice.domain.service;
 import dev.golibe_fx.pricing_currency_microservice.domain.vo.Currency;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Domain interface for managing the exchange rate cache.
@@ -39,4 +41,15 @@ public interface ExchangeRateStore {
      * @throws IllegalArgumentException if rate is not positive
      */
     boolean updateExchangeRate(Currency fromCurrency, Currency toCurrency, BigDecimal rate);
+
+    /**
+     * Returns the storage time of the oldest rate still usable for pricing.
+     *
+     * Exposed so the application layer can apply its own staleness policy and decide
+     * when to refetch. The domain deliberately makes no such decision — it only reports
+     * how old its data is and refuses rates past its own hard maximum age.
+     *
+     * @return the oldest usable rate's storage time, or empty when no usable rate is held
+     */
+    Optional<Instant> oldestRateTimestamp();
 }

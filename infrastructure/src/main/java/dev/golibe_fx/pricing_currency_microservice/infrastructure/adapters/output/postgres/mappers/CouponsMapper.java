@@ -32,7 +32,7 @@ public class CouponsMapper {
     // ============================================`
 
 
-    public  CouponsEntityJpa toJpaEntity (Coupons  domain ) {
+    public static CouponsEntityJpa toJpaEntity (Coupons  domain ) {
 
         // Check if domain is null
         if (domain == null ) return null;
@@ -76,7 +76,7 @@ public class CouponsMapper {
 
 
 
-    public Coupons toDomain  (CouponsEntityJpa entity ) {
+    public static  Coupons toDomain  (CouponsEntityJpa entity ) {
 
         // Check if entity is null
         if (entity == null ) return null;

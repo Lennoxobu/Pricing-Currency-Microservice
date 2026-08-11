@@ -1,32 +1,34 @@
 package dev.golibe_fx.pricing_currency_microservice.infrastructure.adapters.output.postgres;
 
-import dev.golibe_fx.pricing_currency_microservice.application.out.PricingPolicyManagementRepositoryOutputPort;
+import dev.golibe_fx.pricing_currency_microservice.application.out.PricingPolicyRepositoryOutputPort;
 import dev.golibe_fx.pricing_currency_microservice.domain.aggregate.PricingPolicy;
 import dev.golibe_fx.pricing_currency_microservice.domain.entity.Coupons;
-import dev.golibe_fx.pricing_currency_microservice.domain.vo.*;
-import dev.golibe_fx.pricing_currency_microservice.infrastructure.adapters.output.postgres.repository.CouponsJpaRepository;
+import dev.golibe_fx.pricing_currency_microservice.domain.vo.EditionId;
+import dev.golibe_fx.pricing_currency_microservice.domain.vo.EventId;
+import dev.golibe_fx.pricing_currency_microservice.domain.vo.PricingPolicyId;
 import dev.golibe_fx.pricing_currency_microservice.infrastructure.adapters.output.postgres.repository.PricingPolicyJpaRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
-import java.util.Date;
 
-
-
-
-public class PricingPolicyPersistenceAdapter implements PricingPolicyManagementRepositoryOutputPort {
+/**
+ * PostgreSQL persistence adapter for the PricingPolicy aggregate.
+ *
+ * Implements the pricing policy half of persistence; coupon persistence is handled
+ * by its own adapter so each aggregate has a single owner.
+ *
+ * @see PricingPolicyRepositoryOutputPort
+ * @see CouponPersistenceAdapter
+ */
+public class PricingPolicyPersistenceAdapter implements PricingPolicyRepositoryOutputPort {
 
     private final PricingPolicyJpaRepository pricingPolicyRepository;
-    private final CouponsJpaRepository couponsRepository;
 
 
-    public PricingPolicyPersistenceAdapter(PricingPolicyJpaRepository pricingPolicyRepository,
-                                           CouponsJpaRepository couponsRepository) {
-
+    public PricingPolicyPersistenceAdapter(PricingPolicyJpaRepository pricingPolicyRepository) {
 
         this.pricingPolicyRepository = pricingPolicyRepository;
-        this.couponsRepository = couponsRepository;
     }
 
     @Override
@@ -66,56 +68,6 @@ public class PricingPolicyPersistenceAdapter implements PricingPolicyManagementR
 
     @Override
     public Mono<Void> delete(PricingPolicy pricingPolicy) {
-        return null;
-    }
-
-    @Override
-    public Mono<Coupons> findCouponByCode(String couponCode) {
-        return null;
-    }
-
-    @Override
-    public Mono<Coupons> findCouponById(CouponId couponId) {
-        return null;
-    }
-
-    @Override
-    public Flux<Coupons> findActiveCouponsByType(CouponPromoType couponType) {
-        return null;
-    }
-
-    @Override
-    public Flux<Coupons> findCouponsForCurrency(DomainCurrency domainCurrency) {
-        return null;
-    }
-
-    @Override
-    public Flux<Coupons> findCouponsExpiringWithinDays(int days) {
-        return null;
-    }
-
-    @Override
-    public Flux<Coupons> findCouponsCreatedBetween(Date startDate, Date endDate) {
-        return null;
-    }
-
-    @Override
-    public Flux<Coupons> findAllCoupons() {
-        return null;
-    }
-
-    @Override
-    public Flux<Coupons> findByTypeAndActiveTrue(CouponPromoType couponType) {
-        return null;
-    }
-
-    @Override
-    public Mono<Coupons> save(Coupons coupons) {
-        return null;
-    }
-
-    @Override
-    public Mono<Void> delete(Coupons coupons) {
         return null;
     }
 }

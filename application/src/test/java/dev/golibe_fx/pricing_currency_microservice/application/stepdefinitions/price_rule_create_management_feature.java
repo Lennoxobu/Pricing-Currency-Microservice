@@ -130,7 +130,7 @@ public class price_rule_create_management_feature extends ApplicationTestData {
                     pendingFixedDiscountStr = null;
                 }
                 currentCoupon.pullUncommittedEvents();
-                Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+                Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
                 result = pricePolicyService.createPricingPolicyWithCoupon(currentEditionId, currentEventId, currentVotePrice, currentCoupon);
             } else {
                 result = pricePolicyService.createPricingPolicy(currentEditionId, currentEventId, currentVotePrice);
@@ -242,7 +242,7 @@ public class price_rule_create_management_feature extends ApplicationTestData {
 
     // Transparent save mock — returns whatever was passed to save.
     private void mockTransparentSave() {
-        Mockito.when(mockedRepo.save(any(PricingPolicy.class)))
+        Mockito.when(mockedPolicyRepo.save(any(PricingPolicy.class)))
                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
     }
 

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -338,5 +339,78 @@ public class PricingPolicyTest {
 
         assertThat(events1).hasSize(1);
         assertThat(events2).isEmpty();
+    }
+
+    // ========== Effective price (derived read state) ==========
+
+    @Test
+    @DisplayName("Should fall back to the base price when no effective price is attached")
+    void shouldFallBackToBasePriceWhenNoEffectivePriceIsAttached() {
+        PricingPolicy policy = PricingPolicy.create(policyId, editionId, eventId, votePrice);
+
+        assertThat(policy.getEffectivePrice().getValue()).isEqualByComparingTo(validMoney.getValue());
+        assertThat(policy.getEffectivePrice().getCurrency()).isEqualTo(DomainCurrency.GBP);
+    }
+
+    @Test
+    @DisplayName("Should return the attached effective price without altering the base price")
+    void shouldReturnAttachedEffectivePriceWithoutAlteringBasePrice() {
+        PricingPolicy policy = PricingPolicy.create(policyId, editionId, eventId, votePrice);
+        Money discountedPrice = Money.of(DomainCurrency.GBP, 750L, currencyAllowedSpec);
+
+        policy.attachEffectivePrice(discountedPrice);
+
+        assertThat(policy.getEffectivePrice().getValue()).isEqualByComparingTo(BigDecimal.valueOf(750L));
+        // The stored base price must be untouched, otherwise a later save would
+        // persist the discount and the next read would discount it again
+        assertThat(policy.getPrice().getPrice().getValue()).isEqualByComparingTo(BigDecimal.valueOf(1000L));
+    }
+
+    @Test
+    @DisplayName("Should record no domain event when attaching an effective price")
+    void shouldRecordNoDomainEventWhenAttachingEffectivePrice() {
+        PricingPolicy policy = PricingPolicy.create(policyId, editionId, eventId, votePrice);
+        policy.pullUncommittedEvents(); // drain the creation event
+
+        policy.attachEffectivePrice(Money.of(DomainCurrency.GBP, 750L, currencyAllowedSpec));
+
+        // Applying a coupon does not change the price rule, so a price-change event
+        // here would be a false signal to downstream consumers
+        assertThat(policy.pullUncommittedEvents()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should start without an effective price when rehydrated from the repository")
+    void shouldStartWithoutEffectivePriceWhenRehydrated() {
+        PricingPolicy policy = PricingPolicy.rehydrate(
+                policyId, editionId, eventId, votePrice,
+                Optional.of(validCouponId), PricingPolicy.Status.ACTIVE,
+                Instant.now().minusSeconds(3600), Instant.now()
+        );
+
+        assertThat(policy.getEffectivePrice().getValue()).isEqualByComparingTo(validMoney.getValue());
+    }
+
+    @Test
+    @DisplayName("Should reject a null effective price")
+    void shouldRejectNullEffectivePrice() {
+        PricingPolicy policy = PricingPolicy.create(policyId, editionId, eventId, votePrice);
+
+        assertThatThrownBy(() -> policy.attachEffectivePrice(null))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    @DisplayName("Should keep the base price stable across repeated attachments")
+    void shouldKeepBasePriceStableAcrossRepeatedAttachments() {
+        PricingPolicy policy = PricingPolicy.create(policyId, editionId, eventId, votePrice);
+
+        policy.attachEffectivePrice(Money.of(DomainCurrency.GBP, 750L, currencyAllowedSpec));
+        policy.attachEffectivePrice(Money.of(DomainCurrency.GBP, 600L, currencyAllowedSpec));
+
+        // Each attachment replaces the last and is derived from the same base,
+        // so repeated reads cannot compound the discount
+        assertThat(policy.getEffectivePrice().getValue()).isEqualByComparingTo(BigDecimal.valueOf(600L));
+        assertThat(policy.getPrice().getPrice().getValue()).isEqualByComparingTo(BigDecimal.valueOf(1000L));
     }
 }

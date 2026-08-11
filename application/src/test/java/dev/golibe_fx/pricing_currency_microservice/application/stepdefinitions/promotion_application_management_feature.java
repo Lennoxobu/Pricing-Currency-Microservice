@@ -31,7 +31,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
 
     // Transparent save mock — lets domain mutations flow through.
     private void mockTransparentSave() {
-        Mockito.when(mockedRepo.save(any(PricingPolicy.class)))
+        Mockito.when(mockedPolicyRepo.save(any(PricingPolicy.class)))
                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
     }
 
@@ -94,7 +94,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
     @And("promotion {string} with {int}% discount exists")
     public void promotionWithPercentDiscountExists(String code, int percent) {
         currentCoupon = buildActivePercentageCoupon(code, percent);
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("promotion {string} with {string} {word} off exists")
@@ -102,7 +102,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
         long amountMinor = (long) (Double.parseDouble(amountStr) * 100);
         DomainCurrency domainCurrency = DomainCurrency.valueOf(currency);
         currentCoupon = buildActiveFixedCoupon(code, amountMinor, domainCurrency);
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("inactive promotion {string} exists")
@@ -111,7 +111,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
                 .withPercentOff(20L)
                 .withTimesUsed(0);
         currentCoupon.pullUncommittedEvents();
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("expired promotion {string} exists")
@@ -123,7 +123,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
                 .withActiveStatus(true)
                 .withTimesUsed(10);
         currentCoupon.pullUncommittedEvents();
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("promotion {string} at usage limit exists")
@@ -133,14 +133,14 @@ public class promotion_application_management_feature extends ApplicationTestDat
                 .withActiveStatus(true)
                 .withTimesUsed(50);
         currentCoupon.pullUncommittedEvents();
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("promotion {string} for {string} currency only exists")
     public void promotionForCurrencyOnlyExists(String code, String currency) {
         DomainCurrency domainCurrency = DomainCurrency.valueOf(currency);
         currentCoupon = buildActiveFixedCoupon(code, 2000L, domainCurrency);
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("promotion {string} with {word} exists")
@@ -151,19 +151,19 @@ public class promotion_application_management_feature extends ApplicationTestDat
         } else {
             currentCoupon = buildActivePercentageCoupon(code, 20);
         }
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("promotion {string} exists")
     public void promotionExists(String code) {
         currentCoupon = buildActivePercentageCoupon(code, 10);
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
     }
 
     @And("promotion {string} with {int}% discount is already applied")
     public void promotionWithDiscountIsAlreadyApplied(String code, int percent) {
         currentCoupon = buildActivePercentageCoupon(code, percent);
-        Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+        Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
         mockFindBy(currentPolicy.getId(), currentPolicy);
         result = pricePolicyService.applyCoupon(currentPolicy.getId(), currentCoupon.getId());
         currentPolicy = result.block();
@@ -204,7 +204,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
         try {
             Assertions.assertNotNull(currentPolicy, "Policy must exist");
             if (currentPolicy.getAppliedCoupon().isPresent()) {
-                Mockito.when(mockedRepo.findCouponById(currentPolicy.getAppliedCoupon().get()))
+                Mockito.when(mockedCouponRepo.findCouponById(currentPolicy.getAppliedCoupon().get()))
                        .thenReturn(Mono.just(currentCoupon));
                 mockFindBy(currentPolicy.getId(), currentPolicy);
                 currentPolicy = pricePolicyService.removeCoupon(currentPolicy.getId(),
@@ -212,7 +212,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
             }
             int percent = discountDesc.endsWith("%") ? Integer.parseInt(discountDesc.replace("(", "").replace("%)", "")) : 30;
             currentCoupon = buildActivePercentageCoupon(code, percent);
-            Mockito.when(mockedRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
+            Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
             mockFindBy(currentPolicy.getId(), currentPolicy);
             result = pricePolicyService.applyCoupon(currentPolicy.getId(), currentCoupon.getId());
             sharedPolicyResult = result;
@@ -232,7 +232,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
             Assertions.assertNotNull(currentPolicy, "Policy must exist");
             PricingPolicy policyWithCoupon = result.block();
             if (policyWithCoupon != null && policyWithCoupon.getAppliedCoupon().isPresent()) {
-                Mockito.when(mockedRepo.findCouponById(policyWithCoupon.getAppliedCoupon().get()))
+                Mockito.when(mockedCouponRepo.findCouponById(policyWithCoupon.getAppliedCoupon().get()))
                        .thenReturn(Mono.just(currentCoupon));
                 mockFindBy(policyWithCoupon.getId(), policyWithCoupon);
                 result = pricePolicyService.removeCoupon(policyWithCoupon.getId(),

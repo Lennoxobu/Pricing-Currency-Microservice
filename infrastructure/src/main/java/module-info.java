@@ -32,6 +32,10 @@ module infrastructure {
     requires reactor.core;
     requires static lombok;
     requires jakarta.persistence;
+    requires spring.data.commons;
+    requires spring.webflux;
+    requires spring.web;
+    requires spring.boot.starter.webflux;
 
 
 }

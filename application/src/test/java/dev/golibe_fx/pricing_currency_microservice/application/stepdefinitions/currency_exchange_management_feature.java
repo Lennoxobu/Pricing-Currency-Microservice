@@ -10,10 +10,13 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
+import reactor.core.publisher.Flux;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
+import java.time.Duration;
+import java.time.Instant;
 
 /**
  * Step definitions for currency exchange operations feature.
@@ -92,9 +95,15 @@ public class currency_exchange_management_feature extends ApplicationTestData {
 
     @When("external service pushes updated rate {double}")
     public void externalServicePushesUpdatedRate(double rate) {
-        ExchangeRateStore store = (ExchangeRateStore) currencyConversionService;
-        store.applyExchangeRates(List.of(
-            Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, BigDecimal.valueOf(rate))));
+        // Goes through the real refresh path rather than pushing into the store directly:
+        // the external provider advertises a new rate, the held rates are old enough for a
+        // refresh to be due, and ensureFresh() pulls the rate in on demand.
+        Mockito.when(mockedForexRateProvider.fetchAllRatesFor(DomainCurrency.USD))
+               .thenReturn(Flux.just(
+                   Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, BigDecimal.valueOf(rate))));
+        Mockito.when(timeProvider.now()).thenReturn(Instant.now().plus(Duration.ofHours(1)));
+
+        exchangeRateRefreshService.ensureFresh().block();
         expectedNewRate = rate;
     }
 

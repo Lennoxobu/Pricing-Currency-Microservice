@@ -1,7 +1,7 @@
 package dev.golibe_fx.pricing_currency_microservice.application.in;
 
 import dev.golibe_fx.pricing_currency_microservice.application.out.PricingPolicyEventPublisher;
-import dev.golibe_fx.pricing_currency_microservice.application.out.PricingPolicyManagementRepositoryOutputPort;
+import dev.golibe_fx.pricing_currency_microservice.application.out.CouponRepositoryOutputPort;
 import dev.golibe_fx.pricing_currency_microservice.application.usecases.PromotionManagementUsecaseInputReactive;
 import dev.golibe_fx.pricing_currency_microservice.domain.entity.Coupons;
 import dev.golibe_fx.pricing_currency_microservice.domain.event.DomainEvent;
@@ -29,18 +29,18 @@ import java.util.Optional;
  */
 public class PromotionManagementInputPortReactive implements PromotionManagementUsecaseInputReactive {
 
-    private final PricingPolicyManagementRepositoryOutputPort repository;
+    private final CouponRepositoryOutputPort couponRepository;
     private final PricingPolicyEventPublisher publisher;
     private final PromotionApplicationService promotionService;
 
 
     public PromotionManagementInputPortReactive(PricingPolicyEventPublisher publisher,
                                                 PromotionApplicationService promotionService,
-                                                PricingPolicyManagementRepositoryOutputPort repository) {
+                                                CouponRepositoryOutputPort couponRepository) {
 
         this.promotionService = promotionService;
         this.publisher = publisher;
-        this.repository = repository;
+        this.couponRepository = couponRepository;
     }
 
 
@@ -66,7 +66,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
 
         List<DomainEvent> eventsToPublish = coupon.pullUncommittedEvents();
 
-        return repository.save(coupon)
+        return couponRepository.save(coupon)
                 .doOnSuccess(savedCoupon -> eventsToPublish.forEach(publisher::publish));
     }
 
@@ -98,7 +98,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
 
         List<DomainEvent> eventsToPublish = coupon.pullUncommittedEvents();
 
-        return repository.save(coupon)
+        return couponRepository.save(coupon)
                 .doOnSuccess(savedCoupon -> eventsToPublish.forEach(publisher::publish));
     }
 
@@ -123,7 +123,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
     @Override
     public Mono<Coupons> updateCouponConfiguration(CouponId couponId, Money amountOff, Long percentOff,
                                                    Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies) {
-        return repository.findCouponById(couponId)
+        return couponRepository.findCouponById(couponId)
                 .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found with ID: " + couponId)))
                 .flatMap(foundCoupon -> {
 
@@ -135,7 +135,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
                     List<DomainEvent> eventsToPublish = updatedCoupon.pullUncommittedEvents();
 
                     // Save the updated coupon in the datastore
-                    return repository.save(updatedCoupon)
+                    return couponRepository.save(updatedCoupon)
                             .doOnSuccess(savedCoupon -> eventsToPublish.forEach(publisher::publish));
 
                 }).onErrorMap(error -> {
@@ -161,7 +161,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Mono<Coupons> activateCoupon(CouponId couponId) {
-        return repository.findCouponById(couponId)
+        return couponRepository.findCouponById(couponId)
                 .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found with ID: " + couponId)))
                 .flatMap(foundCoupon -> {
 
@@ -172,7 +172,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
                     List<DomainEvent> eventsToPublish = activatedCoupon.pullUncommittedEvents();
 
                     // Save the updated coupon in the datastore
-                    return repository.save(activatedCoupon)
+                    return couponRepository.save(activatedCoupon)
                             .doOnSuccess(savedCoupon -> eventsToPublish.forEach(publisher::publish));
 
                 }).onErrorMap(error -> {
@@ -195,7 +195,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Mono<Coupons> deactivateCoupon(CouponId couponId) {
-        return repository.findCouponById(couponId)
+        return couponRepository.findCouponById(couponId)
                 .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found with ID: " + couponId)))
                 .flatMap(foundCoupon -> {
 
@@ -206,7 +206,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
                     List<DomainEvent> eventsToPublish = deactivatedCoupon.pullUncommittedEvents();
 
                     // Save the updated coupon in the datastore
-                    return repository.save(deactivatedCoupon)
+                    return couponRepository.save(deactivatedCoupon)
                             .doOnSuccess(savedCoupon -> eventsToPublish.forEach(publisher::publish));
 
                 }).onErrorMap(error -> {
@@ -231,9 +231,9 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Mono<Void> deleteCoupon(CouponId couponId) {
-        return repository.findCouponById(couponId)
+        return couponRepository.findCouponById(couponId)
                 .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found with ID: " + couponId)))
-                .flatMap(repository::delete)
+                .flatMap(couponRepository::delete)
                 .onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
                         return error;
@@ -254,7 +254,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Mono<Coupons> findCouponById(CouponId couponId) {
-        return repository.findCouponById(couponId);
+        return couponRepository.findCouponById(couponId);
     }
 
     /**
@@ -265,7 +265,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Mono<Coupons> findCouponByCode(String couponCode) {
-        return repository.findCouponByCode(couponCode);
+        return couponRepository.findCouponByCode(couponCode);
     }
 
     /**
@@ -276,7 +276,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Flux<Coupons> findActiveCouponsByType(CouponPromoType couponType) {
-        return repository.findActiveCouponsByType(couponType);
+        return couponRepository.findActiveCouponsByType(couponType);
     }
 
     /**
@@ -287,7 +287,7 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Flux<Coupons> findCouponsForCurrency(DomainCurrency domainCurrency) {
-        return repository.findCouponsForCurrency(domainCurrency);
+        return couponRepository.findCouponsForCurrency(domainCurrency);
     }
 
     /**
@@ -297,6 +297,6 @@ public class PromotionManagementInputPortReactive implements PromotionManagement
      */
     @Override
     public Flux<Coupons> findAllCoupons() {
-        return repository.findAllCoupons();
+        return couponRepository.findAllCoupons();
     }
 }

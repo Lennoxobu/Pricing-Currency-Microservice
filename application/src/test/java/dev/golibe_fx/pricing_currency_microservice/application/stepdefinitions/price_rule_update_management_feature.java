@@ -42,7 +42,7 @@ public class price_rule_update_management_feature extends ApplicationTestData {
     // ========== UC2: Update Price Rule ==========
 
     private void mockTransparentSave() {
-        Mockito.when(mockedRepo.save(any(PricingPolicy.class)))
+        Mockito.when(mockedPolicyRepo.save(any(PricingPolicy.class)))
                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
     }
 
@@ -53,7 +53,7 @@ public class price_rule_update_management_feature extends ApplicationTestData {
     @Given("no price rule exists for event {string}")
     public void noPriceRuleExistsForEvent(String eventId) {
         currentEventId = new EventId(UUID.nameUUIDFromBytes(eventId.getBytes()));
-        Mockito.when(mockedRepo.findByPolicyId(any())).thenReturn(Mono.empty());
+        Mockito.when(mockedPolicyRepo.findByPolicyId(any())).thenReturn(Mono.empty());
     }
 
     @When("the admin updates the price rule price to {string}")
@@ -109,7 +109,7 @@ public class price_rule_update_management_feature extends ApplicationTestData {
                     .withActiveStatus(true);
             currentPromotion.pullUncommittedEvents();
 
-            Mockito.when(mockedRepo.findCouponById(currentPromotion.getId())).thenReturn(Mono.just(currentPromotion));
+            Mockito.when(mockedCouponRepo.findCouponById(currentPromotion.getId())).thenReturn(Mono.just(currentPromotion));
             result = pricePolicyService.applyCoupon(current.getId(), currentPromotion.getId());
         } catch (Exception ex) {
             error = ex;
@@ -282,7 +282,7 @@ public class price_rule_update_management_feature extends ApplicationTestData {
                 .withActiveStatus(true);
         currentPromotion.pullUncommittedEvents();
         mockFindBy(current.getId(), current);
-        Mockito.when(mockedRepo.findCouponById(currentPromotion.getId()))
+        Mockito.when(mockedCouponRepo.findCouponById(currentPromotion.getId()))
                .thenReturn(Mono.just(currentPromotion));
         mockTransparentSave();
         result = pricePolicyService.applyCoupon(current.getId(), currentPromotion.getId());

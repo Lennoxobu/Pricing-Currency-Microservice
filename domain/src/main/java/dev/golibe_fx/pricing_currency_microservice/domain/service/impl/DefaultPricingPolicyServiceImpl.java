@@ -84,7 +84,7 @@ public class DefaultPricingPolicyServiceImpl implements PricingPolicyService {
 
         PricingPolicy newPolicy = PricingPolicy.create(policyId, editionId, eventId, votePrice);
 
-        // Validate business rules using centralized validation
+        // Validate business rules using centralised validation
         try {
             validatePricingBusinessRules(newPolicy);
         } catch (DomainException ex) {
@@ -314,7 +314,7 @@ public class DefaultPricingPolicyServiceImpl implements PricingPolicyService {
      * Creates a coupon with percentage discount and applies it to the pricing policy.
      *
      * This method will need to move up to the application layer as Coupons is now an entity not a value object
-     * calling both creations methods for the pricingpolicy and the coupons to apply this method
+     * calling both creations methods for the pricing-policy and the coupons to apply this method
      *
      * @param  couponName the coupon name
      * @param  couponCode the coupon code

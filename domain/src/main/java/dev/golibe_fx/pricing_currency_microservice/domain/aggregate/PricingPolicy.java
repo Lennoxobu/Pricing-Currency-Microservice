@@ -36,6 +36,11 @@ public final class PricingPolicy {
         private Optional<CouponId> appliedCoupon;
         private Status status;
 
+    // Derived read field — see attachEffectivePrice / getEffectivePrice.
+    // Deliberately not persisted and not set by either factory, so a policy loaded
+    // from the datastore always starts without it.
+    private Money effectivePrice;
+
     // Lifecycle fields
     private Instant createdAt;
     private Instant updatedAt;
@@ -310,6 +315,35 @@ public final class PricingPolicy {
      */
     private void clearUncommittedEvents() {
         this.uncommittedEvents.clear();
+    }
+
+    // --- Derived read state ---
+
+    /**
+     * Attaches the coupon-derived price for the current read.
+     *
+     * Records no domain event and does not touch the stored base price: applying a
+     * coupon does not change the price rule, so emitting a price-change event here
+     * would be a false signal. The value is never persisted — it exists only for the
+     * lifetime of this in-memory instance and is recomputed on the next read.
+     *
+     * @param effectivePrice the price after an active coupon's discount
+     * @throws NullPointerException if effectivePrice is null
+     */
+    public void attachEffectivePrice(Money effectivePrice) {
+        this.effectivePrice = Objects.requireNonNull(effectivePrice, "effectivePrice");
+    }
+
+    /**
+     * Returns the price a purchaser actually pays.
+     *
+     * Falls back to the base price when no effective price has been attached, which is
+     * the correct answer for a policy with no active coupon.
+     *
+     * @return the attached effective price, or the base price when none is attached
+     */
+    public Money getEffectivePrice() {
+        return effectivePrice != null ? effectivePrice : price.getPrice();
     }
 
     // Getters

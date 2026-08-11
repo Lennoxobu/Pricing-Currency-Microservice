@@ -11,6 +11,11 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,7 +52,7 @@ public class CurrencyConversionImplTest {
     @BeforeEach
     void setUp() {
         // Currency.createNew(baseCurrency, targetCurrency, rate)
-        // initializeDefaultExchangeRates stores both base→target and target→base (inverse)
+        // Only base→target is cached; target→base is derived per lookup and never stored
         seedRates = List.of(
                 Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, USD_TO_GBP_RATE),
                 Currency.createNew(DomainCurrency.NGN, DomainCurrency.GBP, NGN_TO_GBP_RATE)
@@ -153,8 +158,7 @@ public class CurrencyConversionImplTest {
         @Test
         @DisplayName("Should derive inverse rate and convert GBP to USD")
         void shouldDeriveInverseRateAndConvertGbpToUsd() {
-            // Only USD→GBP seeded; GBP→USD inverse is stored by initializeDefaultExchangeRates
-            // using MathContext.DECIMAL64 (full precision), so we only assert currency and positivity
+            // Only USD→GBP seeded; GBP→USD is derived per lookup as the reciprocal at SCALE
             Money result = service.convertMoney(gbpMoney, DomainCurrency.USD);
 
             assertThat(result.getCurrency()).isEqualTo(DomainCurrency.USD);
@@ -509,6 +513,22 @@ public class CurrencyConversionImplTest {
         }
 
         @Test
+        @DisplayName("Should return the direct rate, not its reciprocal, when to currency equals base currency")
+        void shouldReturnDirectRateWhenToCurrencyEqualsBaseCurrency() {
+            // from = GBP, to = USD = base → the answer is GBP→USD itself, not 1/(GBP→USD).
+            // Only USD→GBP = 0.79 is seeded, so GBP→USD = 1/0.79 = 1.2658.
+            Currency fromVo = Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, USD_TO_GBP_RATE); // getCurrency()=GBP
+            Currency toVo   = Currency.createNew(DomainCurrency.GBP, DomainCurrency.USD, USD_TO_GBP_RATE); // getCurrency()=USD
+            Currency baseVo = Currency.createNew(DomainCurrency.GBP, DomainCurrency.USD, USD_TO_GBP_RATE); // getCurrency()=USD
+
+            Optional<BigDecimal> result = service.calculateCrossRate(fromVo, toVo, baseVo);
+
+            assertThat(result).isPresent();
+            assertThat(result.get()).isCloseTo(new BigDecimal("1.2658"), within(new BigDecimal("0.0001")));
+            assertThat(result.get()).isGreaterThan(BigDecimal.ONE); // reciprocal would be 0.79
+        }
+
+        @Test
         @DisplayName("Should return empty Optional when a required rate leg is missing")
         void shouldReturnEmptyOptionalWhenARateLegIsMissing() {
             CurrencyConversionImpl noRateService = new CurrencyConversionImpl(currencyAllowedSpec, List.of());
@@ -722,6 +742,186 @@ public class CurrencyConversionImplTest {
             Currency toVo   = Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, USD_TO_GBP_RATE);
             assertThatThrownBy(() -> service.updateExchangeRate(fromVo, toVo, null))
                     .isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    // ========== rate expiry and freshness ==========
+
+    @Nested
+    @DisplayName("Rate expiry and freshness")
+    class RateExpiryTests {
+
+        private static final Duration HARD_MAX_AGE = Duration.ofHours(6);
+        private static final Instant START = Instant.parse("2026-01-01T00:00:00Z");
+        private static final BigDecimal USD_TO_NGN_RATE = new BigDecimal("1450.0000");
+
+        private MutableClock clock;
+
+        @BeforeEach
+        void setUpClock() {
+            clock = new MutableClock(START);
+        }
+
+        private CurrencyConversionImpl serviceWith(List<Currency> rates) {
+            return new CurrencyConversionImpl(currencyAllowedSpec, rates, clock, HARD_MAX_AGE);
+        }
+
+        private CurrencyConversionImpl serviceWithUsdToGbp() {
+            return serviceWith(List.of(Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, USD_TO_GBP_RATE)));
+        }
+
+        @Test
+        @DisplayName("Should still convert well past the old 90-minute expiry")
+        void shouldStillConvertWellPastTheOldNinetyMinuteExpiry() {
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+
+            clock.advance(Duration.ofMinutes(91));
+
+            assertThatCode(() -> freshService.convertMoney(usdMoney, DomainCurrency.GBP))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should serve a rate that is within the hard maximum age")
+        void shouldServeRateWithinHardMaxAge() {
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+
+            clock.advance(HARD_MAX_AGE.minusMinutes(1));
+            Money result = freshService.convertMoney(usdMoney, DomainCurrency.GBP);
+
+            BigDecimal expected = new BigDecimal("1000")
+                    .multiply(USD_TO_GBP_RATE)
+                    .setScale(SCALE, RoundingMode.HALF_UP);
+            assertThat(result.getValue()).isEqualByComparingTo(expected);
+        }
+
+        @Test
+        @DisplayName("Should refuse a rate that is past the hard maximum age")
+        void shouldRefuseRatePastHardMaxAge() {
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+
+            clock.advance(HARD_MAX_AGE.plusMinutes(1));
+
+            assertThatThrownBy(() -> freshService.convertMoney(usdMoney, DomainCurrency.GBP))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Exchange rate not available");
+        }
+
+        @Test
+        @DisplayName("Should report conversion impossible once the rate is past the hard maximum age")
+        void shouldReportConversionImpossibleOncePastHardMaxAge() {
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+
+            assertThat(freshService.isConversionPossible(DomainCurrency.USD, DomainCurrency.GBP)).isTrue();
+
+            clock.advance(HARD_MAX_AGE.plusMinutes(1));
+
+            assertThat(freshService.isConversionPossible(DomainCurrency.USD, DomainCurrency.GBP)).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should expire a cross rate with its oldest source, not its newest")
+        void shouldExpireCrossRateWithItsOldestSource() {
+            // USD→GBP fetched at START, USD→NGN fetched five hours later
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+            clock.advance(Duration.ofHours(5));
+            freshService.applyExchangeRates(
+                    List.of(Currency.createNew(DomainCurrency.USD, DomainCurrency.NGN, USD_TO_NGN_RATE)));
+
+            // GBP→NGN crosses via USD, so it depends on both legs
+            assertThat(freshService.isConversionPossible(DomainCurrency.GBP, DomainCurrency.NGN)).isTrue();
+
+            // One hour later USD→GBP is past the hard max age but USD→NGN is only an hour old
+            clock.advance(Duration.ofHours(1).plusMinutes(5));
+
+            assertThat(freshService.isConversionPossible(DomainCurrency.GBP, DomainCurrency.NGN)).isFalse();
+            assertThat(freshService.isConversionPossible(DomainCurrency.USD, DomainCurrency.NGN)).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should not let a previously derived rate shadow refreshed source rates")
+        void shouldNotLetDerivedRateShadowRefreshedSources() {
+            CurrencyConversionImpl freshService = serviceWith(List.of(
+                    Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, new BigDecimal("0.7900")),
+                    Currency.createNew(DomainCurrency.USD, DomainCurrency.NGN, new BigDecimal("1450.0000"))));
+
+            // Derives GBP→NGN from the original pair; if it were memoised it would win later lookups
+            Money before = freshService.convertMoney(gbpMoney, DomainCurrency.NGN);
+
+            clock.advance(Duration.ofMinutes(30));
+            freshService.applyExchangeRates(List.of(
+                    Currency.createNew(DomainCurrency.USD, DomainCurrency.GBP, new BigDecimal("0.8500")),
+                    Currency.createNew(DomainCurrency.USD, DomainCurrency.NGN, new BigDecimal("1600.0000"))));
+
+            Money after = freshService.convertMoney(gbpMoney, DomainCurrency.NGN);
+
+            // 1000 GBP at the refreshed pair: (1/0.85) * 1600 = 1882.35 NGN per GBP
+            assertThat(after.getValue())
+                    .isCloseTo(new BigDecimal("1882352.94"), within(new BigDecimal("0.01")));
+            assertThat(after.getValue()).isNotEqualByComparingTo(before.getValue());
+        }
+
+        @Test
+        @DisplayName("Should report the oldest fetched rate timestamp")
+        void shouldReportOldestFetchedRateTimestamp() {
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+            assertThat(freshService.oldestRateTimestamp()).contains(START);
+
+            clock.advance(Duration.ofHours(1));
+            freshService.applyExchangeRates(
+                    List.of(Currency.createNew(DomainCurrency.USD, DomainCurrency.NGN, USD_TO_NGN_RATE)));
+
+            // The newer rate must not mask the older one
+            assertThat(freshService.oldestRateTimestamp()).contains(START);
+        }
+
+        @Test
+        @DisplayName("Should report an empty oldest timestamp when no rates are held")
+        void shouldReportEmptyOldestTimestampWhenNoRatesAreHeld() {
+            assertThat(serviceWith(List.of()).oldestRateTimestamp()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Should report an empty oldest timestamp once every rate is past the hard maximum age")
+        void shouldReportEmptyOldestTimestampOncePastHardMaxAge() {
+            CurrencyConversionImpl freshService = serviceWithUsdToGbp();
+
+            clock.advance(HARD_MAX_AGE.plusMinutes(1));
+
+            assertThat(freshService.oldestRateTimestamp()).isEmpty();
+        }
+    }
+
+    /**
+     * Test clock whose instant only moves when the test moves it.
+     *
+     * Lets rate expiry be exercised deterministically instead of by waiting in real time.
+     */
+    private static final class MutableClock extends Clock {
+
+        private Instant instant;
+
+        private MutableClock(Instant instant) {
+            this.instant = instant;
+        }
+
+        void advance(Duration amount) {
+            this.instant = this.instant.plus(amount);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return instant;
         }
     }
 }
