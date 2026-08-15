@@ -339,20 +339,6 @@ public interface PricingPolicyManagementUsecaseReactive {
 
 
 
-    // ========== Effective Price Calculation ==========
-
-    /**
-     * Calculates the effective vote price for a pricing policy at read time.
-     *
-     * Fetches the base price from the policy and, if a coupon is applied and
-     * active, applies the discount via {@code PromotionApplicationService.calculateDiscount()}.
-     * The base price stored on the policy is never mutated by this operation.
-     *
-     * @param pricingPolicyId the pricing policy identifier
-     * @return Mono emitting the effective price (base price minus any active coupon discount)
-     */
-    Mono<Money> calculateEffectiveVotePrice(PricingPolicyId pricingPolicyId);
-
     // ========== Bulk Operations ==========
 
 

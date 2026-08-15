@@ -22,6 +22,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
@@ -141,7 +143,8 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
 
 
         return policyRepository.save(policy)
-                .doOnSuccess(savedPolicy -> eventsToPublish.forEach(publisher::publish));
+                .doOnSuccess(savedPolicy -> eventsToPublish.forEach(publisher::publish))
+                .flatMap(this::withEffectivePrice);
 
 
     }
@@ -172,7 +175,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
 
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -207,7 +212,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
 
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -242,7 +249,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
 
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -286,7 +295,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -318,7 +329,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -372,7 +385,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -426,7 +441,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -459,7 +476,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -498,7 +517,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                                     List<DomainEvent> eventsToPublish = updatedPolicy.pullUncommittedEvents();
 
                                     // Save the updated policy in the datastore
-                                    return policyRepository.save(updatedPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                                    return policyRepository.save(updatedPolicy)
+                                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                                            .flatMap(this::withEffectivePrice);
                                 })
                 ).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -535,7 +556,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                                     List<DomainEvent> eventsToPublishPolicy = updatedPolicy.pullUncommittedEvents();
 
                                     // Save the updated policy in the datastore
-                                    return policyRepository.save(updatedPolicy).doOnSuccess(policy -> eventsToPublishPolicy.forEach(publisher::publish));
+                                    return policyRepository.save(updatedPolicy)
+                                            .doOnSuccess(policy -> eventsToPublishPolicy.forEach(publisher::publish))
+                                            .flatMap(this::withEffectivePrice);
                                 })
                 ).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -573,7 +596,8 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                                             .doOnSuccess(savedPolicy -> {
                                                 couponEventsToPublish.forEach(publisher::publish);
                                                 pricingPolicyEventsToPublish.forEach(publisher::publish);
-                                            });
+                                            })
+                                            .flatMap(this::withEffectivePrice);
 
                                 }).onErrorMap(error -> {
                                     if (error instanceof PricingPolicyException)
@@ -612,7 +636,8 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                                             .doOnSuccess(savedPolicy -> {
                                                 couponEventsToPublish.forEach(publisher::publish);
                                                 pricingPolicyEventsToPublish.forEach(publisher::publish);
-                                            });
+                                            })
+                                            .flatMap(this::withEffectivePrice);
 
                                 }).onErrorMap(error -> {
                                     if (error instanceof PricingPolicyException)
@@ -642,7 +667,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -675,7 +702,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -707,7 +736,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                     List<DomainEvent> eventsToPublish = foundPolicy.pullUncommittedEvents();
 
                     // Save the updated policy in the datastore
-                    return policyRepository.save(foundPolicy).doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish));
+                    return policyRepository.save(foundPolicy)
+                            .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                            .flatMap(this::withEffectivePrice);
 
                 }).onErrorMap(error -> {
                     if (error instanceof PricingPolicyException)
@@ -725,7 +756,8 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Mono<PricingPolicy> findPricingPolicyById(PricingPolicyId pricingPolicyId) {
-        return policyRepository.findByPolicyId(pricingPolicyId);
+        return policyRepository.findByPolicyId(pricingPolicyId)
+                .flatMap(this::withEffectivePrice);
     }
 
     /**
@@ -737,8 +769,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Mono<PricingPolicy> findPricingPolicyByEditionAndEvent(EditionId editionId, EventId eventId) {
-        return policyRepository.findAllByEditionId(editionId)
-                .filter(policy -> policy.getEventId().equals(eventId) && policy.getEditionId().equals(editionId))
+        return withEffectivePrices(
+                policyRepository.findAllByEditionId(editionId)
+                        .filter(policy -> policy.getEventId().equals(eventId)))
                 .next();
     }
 
@@ -750,7 +783,7 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findPricingPoliciesByEdition(EditionId editionId) {
-        return policyRepository.findAllByEditionId(editionId);
+        return withEffectivePrices(policyRepository.findAllByEditionId(editionId));
     }
 
     /**
@@ -761,7 +794,7 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findPricingPoliciesByEvent(EventId eventId) {
-        return policyRepository.findAllByEventId(eventId);
+        return withEffectivePrices(policyRepository.findAllByEventId(eventId));
     }
 
     /**
@@ -771,7 +804,7 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findActivePricingPolicies() {
-        return policyRepository.findByStatus(PricingPolicy.Status.ACTIVE);
+        return withEffectivePrices(policyRepository.findByStatus(PricingPolicy.Status.ACTIVE));
     }
 
     /**
@@ -782,8 +815,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findActivePricingPoliciesByEdition(EditionId editionId) {
-        return policyRepository.findAllByEditionId(editionId)
-                .filter(policy -> policy.getStatus() == PricingPolicy.Status.ACTIVE);
+        return withEffectivePrices(
+                policyRepository.findAllByEditionId(editionId)
+                        .filter(policy -> policy.getStatus() == PricingPolicy.Status.ACTIVE));
     }
 
     /**
@@ -793,8 +827,9 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findPricingPoliciesWithCoupons() {
-        return policyRepository.findByStatus(PricingPolicy.Status.ACTIVE)
-                .filter(policy -> policy.getAppliedCoupon() != null && policy.getAppliedCoupon().isPresent());
+        return withEffectivePrices(
+                policyRepository.findByStatus(PricingPolicy.Status.ACTIVE)
+                        .filter(policy -> policy.getAppliedCoupon() != null && policy.getAppliedCoupon().isPresent()));
     }
 
     /**
@@ -805,8 +840,12 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findPricingPoliciesByCouponCode(String couponCode) {
+        // Every policy returned here shares the coupon we just fetched, so it is threaded
+        // straight through rather than looked up again per policy
         return couponRepository.findCouponByCode(couponCode)
-                .flatMapMany(policyRepository::findAllByCoupon);
+                .flatMapMany(coupon -> exchangeRateRefreshService.ensureFresh()
+                        .thenMany(policyRepository.findAllByCoupon(coupon))
+                        .map(policy -> attachDiscount(policy, coupon)));
     }
 
     /**
@@ -817,44 +856,92 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
      */
     @Override
     public Flux<PricingPolicy> findPricingPoliciesByStatus(PricingPolicy.Status status) {
-        return policyRepository.findByStatus(status);
+        return withEffectivePrices(policyRepository.findByStatus(status));
     }
 
 
-    /**
-     * Calculates the effective vote price for a pricing policy at read time.
-     * <p>
-     * Fetches the base price from the policy and, if a coupon is applied and
-     * active, applies the discount via {@code PromotionApplicationService.calculateDiscount()}.
-     * The base price stored on the policy is never mutated by this operation.
-     *
-     * @param pricingPolicyId the pricing policy identifier
-     * @return Mono emitting the effective price (base price minus any active coupon discount)
-     */
-    @Override
-    public Mono<Money> calculateEffectiveVotePrice(PricingPolicyId pricingPolicyId) {
-        return policyRepository.findByPolicyId(pricingPolicyId)
-                .switchIfEmpty(Mono.error(new PricingPolicyException("Policy not found: " + pricingPolicyId)))
-                .flatMap(policy -> {
-                    Money basePrice = policy.getPrice().getPrice();
+    // ---------------- Effective price (derived read state) ----------------
 
+    /**
+     * Populates the coupon-derived price on a policy before it is handed to a caller.
+     * <p>
+     * Leaves the policy untouched when no coupon is applied or the applied coupon is
+     * inactive — {@code getEffectivePrice()} falls back to the base price, which is the
+     * correct answer in both cases. The stored base price is never modified, so a policy
+     * that is later saved persists its original amount.
+     * <p>
+     * Mutates and returns the given instance rather than a copy, matching how the rest of
+     * the aggregate behaves. Safe because every load goes through {@code rehydrate}, which
+     * yields a fresh object per read; a cache in front of the repository would break that.
+     *
+     * @param policy the freshly loaded policy to populate
+     * @return Mono emitting the same policy, carrying its effective price
+     */
+    private Mono<PricingPolicy> withEffectivePrice(PricingPolicy policy) {
+        if (policy.getAppliedCoupon().isEmpty()) {
+            return Mono.just(policy);
+        }
+
+        return couponRepository.findCouponById(policy.getAppliedCoupon().get())
+                .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found")))
+                .flatMap(coupon -> {
+                    if (!coupon.isActive()) {
+                        return Mono.just(policy);
+                    }
+                    // The discount may need a currency conversion, so rates must be
+                    // current before entering synchronous domain code
+                    return exchangeRateRefreshService.ensureFresh()
+                            .then(Mono.fromCallable(() -> attachDiscount(policy, coupon)));
+                });
+    }
+
+    /**
+     * Populates the coupon-derived price for a stream of policies.
+     * <p>
+     * Refreshes exchange rates once for the whole stream rather than per element, and
+     * reuses a single lookup per coupon — policies within an edition commonly share one.
+     * Streaming is preserved: nothing is buffered while collecting the distinct coupons.
+     *
+     * @param policies the policies to populate
+     * @return Flux emitting the same policies, each carrying its effective price
+     */
+    private Flux<PricingPolicy> withEffectivePrices(Flux<PricingPolicy> policies) {
+        Map<CouponId, Mono<Coupons>> couponLookups = new ConcurrentHashMap<>();
+
+        return exchangeRateRefreshService.ensureFresh()
+                .thenMany(policies)
+                .flatMap(policy -> {
                     if (policy.getAppliedCoupon().isEmpty()) {
-                        return Mono.just(basePrice);
+                        return Mono.just(policy);
                     }
 
-                    return couponRepository.findCouponById(policy.getAppliedCoupon().get())
-                            .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found")))
-                            .flatMap(coupon -> {
-                                // If coupon is inactive, the base price applies (no discount)
-                                if (!coupon.isActive()) return Mono.just(basePrice);
+                    CouponId couponId = policy.getAppliedCoupon().get();
+                    Mono<Coupons> coupon = couponLookups.computeIfAbsent(couponId,
+                            id -> couponRepository.findCouponById(id)
+                                    .switchIfEmpty(Mono.error(new PricingPolicyException("Coupon not found: " + id)))
+                                    .cache());
 
-                                // The discount may need a currency conversion, so make sure the
-                                // domain holds current rates before entering synchronous domain code.
-                                return exchangeRateRefreshService.ensureFresh()
-                                        .then(Mono.fromCallable(() ->
-                                                promotionApplicationService.calculateDiscount(coupon, basePrice)));
-                            });
+                    return coupon.map(found -> attachDiscount(policy, found));
                 });
+    }
+
+    /**
+     * Attaches the discounted price for an active coupon, leaving the policy as-is otherwise.
+     * <p>
+     * Purely synchronous and assumes rates are already current — every caller refreshes
+     * before invoking it, so a stream of policies pays for one refresh rather than one
+     * per element.
+     *
+     * @param policy the policy to populate
+     * @param coupon the coupon applied to that policy
+     * @return the same policy, carrying its effective price when the coupon is active
+     */
+    private PricingPolicy attachDiscount(PricingPolicy policy, Coupons coupon) {
+        if (coupon.isActive()) {
+            policy.attachEffectivePrice(
+                    promotionApplicationService.calculateDiscount(coupon, policy.getPrice().getPrice()));
+        }
+        return policy;
     }
 
     /**
@@ -898,6 +985,7 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
                                                 List<DomainEvent> eventsToPublish = updatedPolicy.pullUncommittedEvents();
                                                 return policyRepository.save(updatedPolicy)
                                                         .doOnSuccess(policy -> eventsToPublish.forEach(publisher::publish))
+                                                        .flatMap(this::withEffectivePrice)
                                                         .map(savedPolicy -> BatchCouponOperationResult.success(pricingPolicyId, savedPolicy));
                                             });
                                 })
