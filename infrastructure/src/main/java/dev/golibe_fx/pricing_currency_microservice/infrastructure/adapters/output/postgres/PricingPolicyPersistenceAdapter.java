@@ -26,7 +26,7 @@ public class PricingPolicyPersistenceAdapter implements PricingPolicyRepositoryO
     private final PricingPolicyJpaRepository pricingPolicyRepository;
 
 
-    public PricingPolicyPersistenceAdapter(PricingPolicyJpaRepository pricingPolicyRepository) {
+    public PricingPolicyPersistenceAdapter(PricingPolicyJpaRepository pricingPolicyRepository ) {
 
         this.pricingPolicyRepository = pricingPolicyRepository;
     }

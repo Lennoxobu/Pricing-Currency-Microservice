@@ -36,6 +36,7 @@ module infrastructure {
     requires spring.webflux;
     requires spring.web;
     requires spring.boot.starter.webflux;
+    requires com.fasterxml.jackson.annotation;
 
 
 }
