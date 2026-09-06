@@ -34,7 +34,8 @@ public interface PricingPolicyJpaRepository extends JpaRepository<PricingPolicyE
 
 
 
-    List<PricingPolicyEntityJpa> findAllById (UUID id );
+
+    List<PricingPolicyEntityJpa> findAllByCouponId (UUID couponId);
 
 
 

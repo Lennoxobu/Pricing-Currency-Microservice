@@ -106,7 +106,7 @@ public class CouponsMapper {
                 entity.getStartDate(),
                 entity.getEndDate(),
                 entity.getMaxUsers(),
-                0,
+                entity.getTimesUsed(),
                 currenciesAllowed,
                 entity.isActive(),
                 entity.getCreatedAt(),

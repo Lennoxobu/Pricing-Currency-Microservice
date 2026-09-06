@@ -183,7 +183,7 @@ class EffectiveVotePriceOnReadTest extends ApplicationTestData {
         List<PricingPolicy> policies = List.of(policyWithCoupon(coupon), policyWithCoupon(coupon));
 
         Mockito.when(mockedCouponRepo.findCouponByCode("SAVES1234")).thenReturn(Mono.just(coupon));
-        Mockito.when(mockedPolicyRepo.findAllByCoupon(coupon)).thenReturn(Flux.fromIterable(policies));
+        Mockito.when(mockedPolicyRepo.findAllByCoupon(coupon.getId())).thenReturn(Flux.fromIterable(policies));
 
         List<PricingPolicy> found =
                 pricePolicyService.findPricingPoliciesByCouponCode("SAVES1234").collectList().block();

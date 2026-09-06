@@ -37,6 +37,8 @@ module infrastructure {
     requires spring.web;
     requires spring.boot.starter.webflux;
     requires com.fasterxml.jackson.annotation;
+    requires org.reactivestreams;
+    requires spring.tx;
 
 
 }

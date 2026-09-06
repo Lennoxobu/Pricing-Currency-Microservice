@@ -2,6 +2,7 @@ package dev.golibe_fx.pricing_currency_microservice.application.out;
 
 import dev.golibe_fx.pricing_currency_microservice.domain.aggregate.PricingPolicy;
 import dev.golibe_fx.pricing_currency_microservice.domain.entity.Coupons;
+import dev.golibe_fx.pricing_currency_microservice.domain.vo.CouponId;
 import dev.golibe_fx.pricing_currency_microservice.domain.vo.EditionId;
 import dev.golibe_fx.pricing_currency_microservice.domain.vo.EventId;
 import dev.golibe_fx.pricing_currency_microservice.domain.vo.PricingPolicyId;
@@ -81,10 +82,10 @@ public interface PricingPolicyRepositoryOutputPort {
      * Takes a Coupons argument but returns pricing policies, so it belongs to this
      * aggregate's port rather than the coupon one.
      *
-     * @param coupons the applied coupon
+     * @param couponId the applied coupon
      * @return Flux emitting the pricing policies referencing that coupon
      */
-    Flux<PricingPolicy> findAllByCoupon(Coupons coupons);
+    Flux<PricingPolicy> findAllByCoupon(CouponId couponId);
 
 
     // Delete methods

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -18,7 +19,7 @@ public interface CouponsJpaRepository  extends JpaRepository<CouponsEntityJpa, U
 
     List<CouponsEntityJpa> findAllByCurrency (CouponsEntityJpa.DomainCurrency currency );
     List<CouponsEntityJpa> findAllByStatus (boolean isActive );
-    CouponsEntityJpa findByCode (String couponCode);
+    Optional<CouponsEntityJpa> findByCode (String couponCode);
     List<CouponsEntityJpa> findAllByType (CouponsEntityJpa.CouponPromoType type);
 
 

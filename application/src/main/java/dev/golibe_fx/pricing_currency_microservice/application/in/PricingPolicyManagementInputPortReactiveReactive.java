@@ -844,7 +844,7 @@ public class PricingPolicyManagementInputPortReactiveReactive implements Pricing
         // straight through rather than looked up again per policy
         return couponRepository.findCouponByCode(couponCode)
                 .flatMapMany(coupon -> exchangeRateRefreshService.ensureFresh()
-                        .thenMany(policyRepository.findAllByCoupon(coupon))
+                        .thenMany(policyRepository.findAllByCoupon(coupon.getId()))
                         .map(policy -> attachDiscount(policy, coupon)));
     }
 

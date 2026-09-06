@@ -66,6 +66,10 @@ public class CouponsEntityJpa {
     @Column(name = "coupon_max_users")
     private int maxUsers;
 
+
+    @Column(name = "coupon_times_used")
+    private int timesUsed;
+
     private List<DomainCurrency> currenciesAllowed;
 
     @Column(name = "coupon_isActive" ,  nullable = false )

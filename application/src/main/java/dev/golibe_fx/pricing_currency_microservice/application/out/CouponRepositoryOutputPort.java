@@ -7,6 +7,7 @@ import dev.golibe_fx.pricing_currency_microservice.domain.vo.DomainCurrency;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Instant;
 import java.util.Date;
 
 /**
@@ -69,7 +70,7 @@ public interface CouponRepositoryOutputPort {
      * @param endDate end of the range, inclusive
      * @return Flux emitting the matching coupons
      */
-    Flux<Coupons> findCouponsCreatedBetween(Date startDate, Date endDate);
+    Flux<Coupons> findCouponsCreatedBetween(Instant startDate, Instant endDate);
 
     /**
      * Retrieves every coupon in the datastore.

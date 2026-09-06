@@ -34,7 +34,7 @@ public class PricingPolicyMapper {
     // ============================================`
 
 
-    public PricingPolicyEntityJpa toEntity(PricingPolicy  domain ) {
+    public static  PricingPolicyEntityJpa toEntity(PricingPolicy  domain ) {
 
 
         // Check if domain is null
@@ -65,7 +65,7 @@ public class PricingPolicyMapper {
         return entity;
     }
 
-    private PricingPolicyEntityJpa.Status toEntityStatus(PricingPolicy.Status status) {
+    private static  PricingPolicyEntityJpa.Status toEntityStatus(PricingPolicy.Status status) {
         return PricingPolicyEntityJpa.Status.valueOf(status.name());
     }
 
@@ -77,7 +77,7 @@ public class PricingPolicyMapper {
     // ============================================`
 
 
-    public PricingPolicy toDomain (PricingPolicyEntityJpa entity ) {
+    public static  PricingPolicy toDomain (PricingPolicyEntityJpa entity ) {
         if (entity == null ) return null;
 
         CurrencyAllowedSpecification currencySpec = new CurrencyAllowedSpecification(List.of(DomainCurrency.values()));
@@ -100,7 +100,7 @@ public class PricingPolicyMapper {
         );
     }
 
-    private PricingPolicy.Status toDomainStatus(PricingPolicyEntityJpa.Status status) {
+    private static PricingPolicy.Status toDomainStatus(PricingPolicyEntityJpa.Status status) {
         return PricingPolicy.Status.valueOf(status.name());
     }
 
