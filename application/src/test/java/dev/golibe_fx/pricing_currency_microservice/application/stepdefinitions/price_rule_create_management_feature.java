@@ -71,7 +71,7 @@ public class price_rule_create_management_feature extends ApplicationTestData {
                 .withActiveStatus(true);
 
         if (promoType == CouponPromoType.PERCENTAGE) {
-            currentCoupon = currentCoupon.withPercentOff(Long.parseLong(couponDiscountStr));
+            currentCoupon = currentCoupon.withPercentOff(Double.parseDouble(couponDiscountStr));
         } else if (promoType == CouponPromoType.FIXED_AMOUNT) {
             pendingFixedDiscountStr = couponDiscountStr;
         }

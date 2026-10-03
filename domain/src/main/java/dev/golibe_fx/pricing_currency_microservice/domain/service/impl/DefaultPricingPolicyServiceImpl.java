@@ -319,14 +319,14 @@ public class DefaultPricingPolicyServiceImpl implements PricingPolicyService {
      * @param  couponName the coupon name
      * @param  couponCode the coupon code
      * @param policy the pricing policy to apply the coupon to
-     * @param percentOff the percentage discount (0-100)
+     * @param percentOff the percentage discount as a percentage value in the range 0-100, such as 12.5 for 12.5%
      * @param startDate the date when the coupon becomes valid
      * @param endDate the date when the coupon expires
      * @param allowedCurrencies list of currencies in which the coupon can be applied
      * @return the pricing policy with the percent-off coupon applied
      */
     @Override
-    public PricingPolicy createCouponAndApplyCoupon (PricingPolicy policy,String couponCode , String couponName,  Integer percentOff, Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies) {
+    public PricingPolicy createCouponAndApplyCoupon (PricingPolicy policy,String couponCode , String couponName,  Double percentOff, Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies) {
         Objects.requireNonNull(couponCode, "coupon name must not be null");
         Objects.requireNonNull(couponName, "Coupon code must not be null");
         Objects.requireNonNull(policy, "policy must not be null");
@@ -342,7 +342,7 @@ public class DefaultPricingPolicyServiceImpl implements PricingPolicyService {
             couponName,
             CouponPromoType.PERCENTAGE,
             Optional.empty(),
-            Optional.of(percentOff.longValue()),
+            Optional.of(percentOff),
             Optional.of(startDate),
             Optional.of(endDate),
             Integer.MAX_VALUE,

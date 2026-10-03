@@ -25,7 +25,7 @@ public final class Coupons {
     private  String code;
     private  CouponPromoType type;
     private  Optional<Money> amount_off;
-    private  Optional<Long> percent_off;
+    private  Optional<Double> percent_off;
     private  Optional<Date> start_date;
     private  Optional<Date> end_date;
     private  int max_users;
@@ -56,7 +56,7 @@ public final class Coupons {
      * @param name display name of the coupon
      * @param type the promotional type of the coupon
      * @param amount_off optional fixed discount amount
-     * @param percent_off optional percentage discount
+     * @param percent_off optional percentage discount, expressed as a percentage value such as 12.5 for 12.5%
      * @param start_date optional activation start date
      * @param end_date optional expiration end date
      * @param max_users maximum number of users who can use this coupon
@@ -72,7 +72,7 @@ public final class Coupons {
             String name,
             CouponPromoType type,
             Optional<Money> amount_off,
-            Optional<Long> percent_off,
+            Optional<Double> percent_off,
             Optional<Date> start_date,
             Optional<Date> end_date,
             int max_users,
@@ -123,7 +123,7 @@ public final class Coupons {
      *  @param name display name of the coupon
      *  @param type the promotional type of the coupon
      *  @param amount_off optional fixed discount amount
-     *  @param percent_off optional percentage discount
+     *  @param percent_off optional percentage discount, expressed as a percentage value such as 12.5 for 12.5%
      *  @param start_date optional activation start date
      *  @param end_date optional expiration end date
      *  @param max_users maximum number of users who can use this coupon
@@ -138,7 +138,7 @@ public final class Coupons {
                                       String name,
                                       CouponPromoType type,
                                       Optional<Money> amount_off,
-                                      Optional<Long> percent_off,
+                                      Optional<Double> percent_off,
                                       Optional<Date> start_date,
                                       Optional<Date> end_date,
                                       int max_users,
@@ -179,12 +179,12 @@ public final class Coupons {
     /**
      * Returns a  coupon instance with the specified percentage discount.
      *
-     * @param percentOff the percentage value to discount
+     * @param percentOff the percentage value to discount, such as 12.5 for 12.5%, or null to clear it
      * @return coupon instance with the percentage discount set
      */
-    public Coupons withPercentOff(Long percentOff) {
+    public Coupons withPercentOff(Double percentOff) {
 
-        this.percent_off = Optional.of(percentOff);
+        this.percent_off = Optional.ofNullable(percentOff);
         touch();
         recordEvent(new PromoUpdatedEvent(id.toString(), this.name , this.updatedAt));
 
@@ -342,7 +342,7 @@ public final class Coupons {
      *
      * @return Optional containing the percent off, empty if not applicable
      */
-    public Optional<Long> getPercentOff() { return percent_off;}
+    public Optional<Double> getPercentOff() { return percent_off;}
 
     /**
      * Gets the coupon activation start date.

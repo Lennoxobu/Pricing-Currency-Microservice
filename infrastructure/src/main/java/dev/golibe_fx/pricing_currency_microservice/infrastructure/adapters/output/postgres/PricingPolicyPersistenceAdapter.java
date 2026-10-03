@@ -20,8 +20,6 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.time.Instant;
-
-import java.util.Date;
 import java.util.function.Supplier;
 
 /**
@@ -51,21 +49,30 @@ public class PricingPolicyPersistenceAdapter implements PricingPolicyRepositoryO
 
     @Override
     public Mono<PricingPolicy> save(PricingPolicy domain) {
-        return Mono.fromCallable(() ->
-                     txTemplate.execute((transactionStatus ) -> pricingPolicyRepository.save(PricingPolicyMapper.toEntity(domain)))
-               )
-
+           return Mono.defer(() ->
+                        Mono.fromCallable(() ->
+                                txTemplate.execute(status ->
+                                        pricingPolicyRepository.save(PricingPolicyMapper.toEntity(domain))
+                                )
+                        )
+                )
                 .subscribeOn(Schedulers.boundedElastic())
-                .onErrorMap(DataIntegrityViolationException.class , error -> new DuplicateKeyException("PricingPolicy uniqueness violation: " + error.getMessage(), error) )
-                .flatMap(jpaEntity -> {
 
-                    if (jpaEntity == null ) {
-                        return Mono.error(new IllegalStateException("Transaction returned null entity when saving PricingPolicy " + domain.getId()));
+                // Translate specific unique / integrity failures first
+                .onErrorMap(DataIntegrityViolationException.class,
+                        ex -> new DuplicateKeyException("UserProfile uniqueness violation: " + ex.getMessage(), ex))
+
+                // Continue the normal happy path mapping
+                .flatMap(savedEntity -> {
+                    if (savedEntity == null) {
+                        return Mono.error(new IllegalStateException(
+                                "Transaction returned null entity when saving UserProfile " + domain.getId()));
                     }
+                    return Mono.just(PricingPolicyMapper.toDomain(savedEntity));
+                })
 
-
-                    return Mono.just(PricingPolicyMapper.toDomain(jpaEntity));
-                });
+                // (Optional) further refinement for other low-level exceptions can go here
+                ;
     }
 
     @Override
@@ -86,7 +93,7 @@ public class PricingPolicyPersistenceAdapter implements PricingPolicyRepositoryO
 
     @Override
     public Flux<PricingPolicy> findAllByEditionId(EditionId id) {
-        return blocking (() -> pricingPolicyRepository.findAllEditionId(id.getId()))
+        return blocking (() -> pricingPolicyRepository.findAllByEditionId(id.getId()))
                 .flatMapMany(entityList -> Flux.fromIterable(entityList)
                         .map(PricingPolicyMapper:: toDomain));
     }
@@ -100,7 +107,7 @@ public class PricingPolicyPersistenceAdapter implements PricingPolicyRepositoryO
 
     @Override
     public Flux<PricingPolicy> findByCreatedBetween(Instant startDate, Instant endDate) {
-        return blocking (() -> pricingPolicyRepository.findAllActiveCreatedBetween(Date.from(startDate) , Date.from(endDate)))
+        return blocking (() -> pricingPolicyRepository.findAllActiveCreatedBetween(  PricingPolicyEntityJpa.Status.ACTIVE , startDate , endDate))
                 .flatMapMany(entityList -> Flux.fromIterable(entityList)
                         .map( PricingPolicyMapper::toDomain ));
     }

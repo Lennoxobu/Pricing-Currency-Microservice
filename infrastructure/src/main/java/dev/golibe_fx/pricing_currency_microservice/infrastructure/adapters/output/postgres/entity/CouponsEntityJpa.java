@@ -1,13 +1,12 @@
 package dev.golibe_fx.pricing_currency_microservice.infrastructure.adapters.output.postgres.entity;
 
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.annotation.Nullable;
+import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
@@ -41,25 +40,31 @@ public class CouponsEntityJpa {
     private String code;
 
     @Column(name = "coupon_type")
+    @Enumerated(EnumType.STRING)
     private CouponPromoType type;
 
 
 //    Flatten money value object
     @Column(name = "coupon_amount_off")
-    private Optional<Double> amountOff;
+    @Nullable
+    private Double amountOff;
+
     @Column(name = "amount_off_curency")
-    private Optional<String> amountOffCurrency;
+    private String amountOffCurrency;
 
 
+    // Boxed so that "no percentage discount configured" round-trips as SQL NULL rather than 0.0,
+    // which the domain would otherwise rehydrate as a real 0% discount.
     @Column(name = "coupon_percent_off")
-    private Optional<Double> percentOff;
+    @Nullable
+    private Double percentOff;
 
 
     @Column (name = "coupon_start_date")
-    private Optional<Date> startDate;
+    private Date startDate;
 
     @Column(name =  "coupon_end_date")
-    private Optional<Date> endDate;
+    private Date endDate;
 
 
 
@@ -69,6 +74,16 @@ public class CouponsEntityJpa {
 
     @Column(name = "coupon_times_used")
     private int timesUsed;
+
+
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(
+            name = "coupon_allowed_currency",
+            joinColumns = @JoinColumn(name = "coupon_id")
+    )
+    @Column(name = "currency")
 
     private List<DomainCurrency> currenciesAllowed;
 

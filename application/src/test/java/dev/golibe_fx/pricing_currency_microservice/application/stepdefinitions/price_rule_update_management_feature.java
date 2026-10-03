@@ -103,7 +103,7 @@ public class price_rule_update_management_feature extends ApplicationTestData {
             mockTransparentSave();
 
             String digits = promoCode.replaceAll("[^0-9]", "");
-            long percent = digits.isEmpty() ? 20L : Long.parseLong(digits);
+            double percent = digits.isEmpty() ? 20.0 : Double.parseDouble(digits);
             currentPromotion = Coupons.createNew(promoCode, promoCode + " PROMO", CouponPromoType.PERCENTAGE, 100)
                     .withPercentOff(percent)
                     .withActiveStatus(true);
@@ -278,7 +278,7 @@ public class price_rule_update_management_feature extends ApplicationTestData {
         String couponCode = "PROMO" + percent + "DISC";
         currentPromotion = Coupons.createNew(couponCode, couponCode + " PROMO",
                         CouponPromoType.PERCENTAGE, 100)
-                .withPercentOff((long) percent)
+                .withPercentOff((double) percent)
                 .withActiveStatus(true);
         currentPromotion.pullUncommittedEvents();
         mockFindBy(current.getId(), current);

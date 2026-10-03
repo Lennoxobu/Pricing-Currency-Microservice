@@ -30,7 +30,7 @@ public class CouponValidSpecificationTest {
 
     CouponValidSpecification specification =  new CouponValidSpecification();
     Coupons validCoupons = Coupons.createNew( "SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
-            .withPercentOff(20l)
+            .withPercentOff(20.0)
             .withStartDate(Date.from(Instant.now()))
             .withEndDate(new Date(1917840000000L))
             .withTimesUsed(30);

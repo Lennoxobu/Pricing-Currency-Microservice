@@ -14,6 +14,7 @@ import dev.golibe_fx.pricing_currency_microservice.infrastructure.adapters.outpu
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Dual mapper for converting between domain aggregate and persistence entities (JPA + R2DBC).
@@ -51,12 +52,12 @@ public class PricingPolicyMapper {
         VotePrice votePrice = domain.getPrice();
         entity.setVotePriceMinQty(votePrice.getMinQty());
         entity.setVotePriceStepQty(votePrice.getStepQty());
-        entity.setVotePriceCapQty(votePrice.getCap());
+        entity.setVotePriceCapQty(votePrice.getCap().orElse(0));
 
         entity.setMoneyCurrency(votePrice.getPrice().getCurrency().name());
         entity.setMoneyValue(votePrice.getPrice().getValue().toString());
 
-        entity.setCouponId(domain.getAppliedCoupon().map(CouponId::getId));
+        entity.setCouponId(domain.getAppliedCoupon().orElse(null).getId());
         entity.setStatus(toEntityStatus(domain.getStatus()));
 
         entity.setCreatedAt(domain.getCreatedAt());
@@ -84,16 +85,16 @@ public class PricingPolicyMapper {
         DomainCurrency currency = DomainCurrency.valueOf(entity.getMoneyCurrency());
         Money money = Money.of(currency, entity.getMoneyValue(), currencySpec);
 
-        VotePrice votePrice = entity.getVotePriceCapQty()
-                .map(cap -> VotePrice.createWithCap(money, entity.getVotePriceMinQty(), entity.getVotePriceStepQty(), cap))
-                .orElseGet(() -> VotePrice.create(money, entity.getVotePriceMinQty(), entity.getVotePriceStepQty()));
+        VotePrice votePrice = entity.getVotePriceCapQty() != null ?  VotePrice.createWithCap(money, entity.getVotePriceMinQty(), entity.getVotePriceStepQty(), entity.getVotePriceCapQty())
+                : VotePrice.create(money , entity.getVotePriceMinQty() ,entity.getVotePriceStepQty());
+
 
         return PricingPolicy.rehydrate(
                 new PricingPolicyId(entity.getPricingPolicyId()),
                 new EditionId(entity.getEditionId()),
                 new EventId(entity.getEventId()),
                 votePrice,
-                entity.getCouponId().map(CouponId::new),
+                Optional.of(new CouponId(entity.getCouponId())),
                 toDomainStatus(entity.getStatus()),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()

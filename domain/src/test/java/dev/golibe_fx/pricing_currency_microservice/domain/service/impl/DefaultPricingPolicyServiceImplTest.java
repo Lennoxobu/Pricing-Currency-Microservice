@@ -823,18 +823,18 @@ public class DefaultPricingPolicyServiceImplTest {
 
             when(promotionApplicationService.createCouponWithConfiguration(
                     eq("SUMMER2024"), eq("SUMMER SALE!"), eq(CouponPromoType.PERCENTAGE),
-                    eq(Optional.empty()), eq(Optional.of(20L)),
+                    eq(Optional.empty()), eq(Optional.of(20.0)),
                     eq(Optional.of(startDate)), eq(Optional.of(endDate)),
                     eq(Integer.MAX_VALUE), eq(allowedCurrencies)
             )).thenReturn(createdCoupon);
             when(promotionApplicationService.redeemCoupon(createdCoupon)).thenReturn(createdCoupon);
 
             PricingPolicy result = service.createCouponAndApplyCoupon(
-                    policy, "SUMMER2024", "SUMMER SALE!", 20, startDate, endDate, allowedCurrencies);
+                    policy, "SUMMER2024", "SUMMER SALE!", 20.0, startDate, endDate, allowedCurrencies);
 
             verify(promotionApplicationService).createCouponWithConfiguration(
                     eq("SUMMER2024"), eq("SUMMER SALE!"), eq(CouponPromoType.PERCENTAGE),
-                    eq(Optional.empty()), eq(Optional.of(20L)),
+                    eq(Optional.empty()), eq(Optional.of(20.0)),
                     eq(Optional.of(startDate)), eq(Optional.of(endDate)),
                     eq(Integer.MAX_VALUE), eq(allowedCurrencies));
             assertThat(result.getAppliedCoupon()).isPresent();
@@ -845,7 +845,7 @@ public class DefaultPricingPolicyServiceImplTest {
         void shouldThrowNPEWhenCouponCodeIsNull() {
             PricingPolicy policy = freshPolicy();
             assertThatThrownBy(() -> service.createCouponAndApplyCoupon(
-                    policy, null, "SUMMER SALE!", 20, startDate, endDate, allowedCurrencies))
+                    policy, null, "SUMMER SALE!", 20.0, startDate, endDate, allowedCurrencies))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -854,7 +854,7 @@ public class DefaultPricingPolicyServiceImplTest {
         void shouldThrowNPEWhenCouponNameIsNull() {
             PricingPolicy policy = freshPolicy();
             assertThatThrownBy(() -> service.createCouponAndApplyCoupon(
-                    policy, "SUMMER2024", null, 20, startDate, endDate, allowedCurrencies))
+                    policy, "SUMMER2024", null, 20.0, startDate, endDate, allowedCurrencies))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -862,7 +862,7 @@ public class DefaultPricingPolicyServiceImplTest {
         @DisplayName("Should throw NullPointerException when policy is null")
         void shouldThrowNPEWhenPolicyIsNull() {
             assertThatThrownBy(() -> service.createCouponAndApplyCoupon(
-                    null, "SUMMER2024", "SUMMER SALE!", 20, startDate, endDate, allowedCurrencies))
+                    null, "SUMMER2024", "SUMMER SALE!", 20.0, startDate, endDate, allowedCurrencies))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -880,7 +880,7 @@ public class DefaultPricingPolicyServiceImplTest {
         void shouldThrowNPEWhenStartDateIsNull() {
             PricingPolicy policy = freshPolicy();
             assertThatThrownBy(() -> service.createCouponAndApplyCoupon(
-                    policy, "SUMMER2024", "SUMMER SALE!", 20, null, endDate, allowedCurrencies))
+                    policy, "SUMMER2024", "SUMMER SALE!", 20.0, null, endDate, allowedCurrencies))
                     .isInstanceOf(NullPointerException.class);
         }
     }

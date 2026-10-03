@@ -115,7 +115,7 @@ public class CouponsTest {
     void shouldRehydrateCouponFromRepositoryData() {
         CouponId knownId = new CouponId(UUID.randomUUID());
         Optional<Money> amountOff = Optional.of(validAmountOff);
-        Optional<Long> percentOff = Optional.of(20L);
+        Optional<Double> percentOff = Optional.of(20.0);
         Optional<Date> startDate = Optional.of(validStartDate);
         Optional<Date> endDate = Optional.of(validEndDate);
         Instant createdAt = Instant.parse("2025-01-01T00:00:00Z");
@@ -167,7 +167,7 @@ public class CouponsTest {
         Coupons coupon = Coupons.createNew(VALID_CODE, VALID_NAME, VALID_TYPE, VALID_MAX_USERS)
                 .withAmountOff(validAmountOff)
                 .withActiveStatus(true)
-                .withPercentOff(20L)
+                .withPercentOff(20.0)
                 .withStartDate(validStartDate)
                 .withEndDate(validEndDate)
                 .withAllowedCurrencies(VALID_CURRENCIES)
@@ -177,7 +177,7 @@ public class CouponsTest {
         assertThat(coupon.getName()).isEqualTo(VALID_NAME);
         assertThat(coupon.getType()).isEqualTo(VALID_TYPE);
         assertThat(coupon.getAmountOff()).isPresent().contains(validAmountOff);
-        assertThat(coupon.getPercentOff()).isPresent().contains(20L);
+        assertThat(coupon.getPercentOff()).isPresent().contains(20.0);
         assertThat(coupon.getStart_date()).isPresent().contains(validStartDate);
         assertThat(coupon.getEnd_date()).isPresent().contains(validEndDate);
         assertThat(coupon.getMax_users()).isEqualTo(VALID_MAX_USERS);
@@ -201,9 +201,9 @@ public class CouponsTest {
     void shouldUpdatePercentOff() {
         Coupons coupon = Coupons.createNew(VALID_CODE, VALID_NAME, VALID_TYPE, VALID_MAX_USERS);
 
-        coupon.withPercentOff(25L);
+        coupon.withPercentOff(25.0);
 
-        assertThat(coupon.getPercentOff()).isPresent().contains(25L);
+        assertThat(coupon.getPercentOff()).isPresent().contains(25.0);
     }
 
     @Test
@@ -264,13 +264,13 @@ public class CouponsTest {
     void shouldSupportMethodChaining() {
         Coupons coupon = Coupons.createNew(VALID_CODE, VALID_NAME, VALID_TYPE, VALID_MAX_USERS)
                 .withAmountOff(validAmountOff)
-                .withPercentOff(15L)
+                .withPercentOff(15.0)
                 .withActiveStatus(true)
                 .withTimesUsed(3)
                 .withAllowedCurrencies(VALID_CURRENCIES);
 
         assertThat(coupon.getAmountOff()).isPresent().contains(validAmountOff);
-        assertThat(coupon.getPercentOff()).isPresent().contains(15L);
+        assertThat(coupon.getPercentOff()).isPresent().contains(15.0);
         assertThat(coupon.isActive()).isTrue();
         assertThat(coupon.getTimes_used()).isEqualTo(3);
         assertThat(coupon.getCurrencies_allowed()).isEqualTo(VALID_CURRENCIES);

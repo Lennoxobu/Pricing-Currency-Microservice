@@ -42,6 +42,7 @@ public class PromotionApplicationServiceImpl implements  PromotionApplicationSer
     private final CurrencyAllowedSpecification currencyAllowedSpec;
     private final CurrencyConversionService currencyConversionService;
     private static final  MathContext CONTEXT = new MathContext(4 , RoundingMode.HALF_UP);
+    private static final BigDecimal ONE_HUNDRED_PERCENT = BigDecimal.valueOf(100);
 
 
     /**
@@ -91,7 +92,7 @@ public class PromotionApplicationServiceImpl implements  PromotionApplicationSer
 
     @Override
     public Coupons createCouponWithConfiguration(String code, String name, CouponPromoType type,
-                                                Optional<Money> amountOff, Optional<Long> percentOff,
+                                                Optional<Money> amountOff, Optional<Double> percentOff,
                                                 Optional<Date> startDate, Optional<Date> endDate,
                                                 int maxUsers, List<DomainCurrency> allowedCurrencies) throws DomainException {
         Objects.requireNonNull(code, "code must not be null");
@@ -126,7 +127,7 @@ public class PromotionApplicationServiceImpl implements  PromotionApplicationSer
     }
 
     @Override
-    public Coupons updateCouponConfiguration(Coupons originalCoupon, Money amountOff, Long percentOff,
+    public Coupons updateCouponConfiguration(Coupons originalCoupon, Money amountOff, Double percentOff,
                                             Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies) {
         Objects.requireNonNull(originalCoupon, "originalCoupon must not be null");
         Objects.requireNonNull(allowedCurrencies, "allowedCurrencies must not be null");
@@ -233,8 +234,12 @@ public class PromotionApplicationServiceImpl implements  PromotionApplicationSer
             discountAmount = Money.of(amountOff.getCurrency(), baseAmount.getValue().subtract(amountOff.getValue() , CONTEXT) , currencyAllowedSpec);
         } else if (coupon.getPercentOff().isPresent()) {
             // Percentage discount
-            Long percentOff = coupon.getPercentOff().get();
-            BigDecimal discountValue = (baseAmount.getValue().multiply(new BigDecimal(percentOff))).divide(new BigDecimal(100 , CONTEXT));
+            Double percentOff = coupon.getPercentOff().get();
+            // BigDecimal.valueOf is used deliberately: it goes through Double.toString, so 12.5 becomes
+            // exactly 12.5 rather than the raw binary expansion new BigDecimal(double) would produce.
+            BigDecimal discountValue = baseAmount.getValue()
+                    .multiply(BigDecimal.valueOf(percentOff))
+                    .divide(ONE_HUNDRED_PERCENT);
 
             try {
                 discountAmount = Money.of(baseAmount.getCurrency(), baseAmount.getValue().subtract(discountValue), currencyAllowedSpec);

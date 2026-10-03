@@ -43,7 +43,7 @@ public interface PromotionApplicationService {
      * @param name display name of the coupon
      * @param type the promotional type of the coupon
      * @param amountOff optional fixed discount amount
-     * @param percentOff optional percentage discount
+     * @param percentOff optional percentage discount, such as 12.5 for 12.5%
      * @param startDate optional activation start date
      * @param endDate optional expiration end date
      * @param maxUsers maximum number of users who can use this coupon
@@ -51,7 +51,7 @@ public interface PromotionApplicationService {
      * @return the created coupon
      */
     Coupons createCouponWithConfiguration(String code, String name, CouponPromoType type,
-                                         Optional<Money> amountOff, Optional<Long> percentOff,
+                                         Optional<Money> amountOff, Optional<Double> percentOff,
                                          Optional<Date> startDate, Optional<Date> endDate,
                                          int maxUsers, List<DomainCurrency> allowedCurrencies);
 
@@ -60,13 +60,13 @@ public interface PromotionApplicationService {
      *
      * @param originalCoupon the original coupon to update
      * @param amountOff new fixed amount discount
-     * @param percentOff new percentage discount
+     * @param percentOff new percentage discount, such as 12.5 for 12.5%
      * @param startDate new activation start date
      * @param endDate new expiration end date
      * @param allowedCurrencies new list of allowed currencies
      * @return the updated coupon
      */
-    Coupons updateCouponConfiguration(Coupons originalCoupon, Money amountOff, Long percentOff,
+    Coupons updateCouponConfiguration(Coupons originalCoupon, Money amountOff, Double percentOff,
                                      Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies);
 
     /**

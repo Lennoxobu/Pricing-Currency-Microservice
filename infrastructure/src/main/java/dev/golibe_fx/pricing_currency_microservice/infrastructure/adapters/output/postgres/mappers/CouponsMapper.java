@@ -44,13 +44,13 @@ public class CouponsMapper {
         entity.setCode(domain.getCode());
         entity.setType(CouponsEntityJpa.CouponPromoType.valueOf(domain.getType().name()));
 
-        entity.setAmountOff(domain.getAmountOff().map(amountOff -> amountOff.getValue().doubleValue()));
-        entity.setAmountOffCurrency(domain.getAmountOff().map(amountOff -> amountOff.getCurrency().name()));
+        entity.setAmountOff(domain.getAmountOff().map(amountOff -> amountOff.getValue().doubleValue()).orElse(0.0));
+        entity.setAmountOffCurrency(domain.getAmountOff().map(amountOff -> amountOff.getCurrency().name()).orElse(null));
 
-        entity.setPercentOff(domain.getPercentOff().map(Long::doubleValue));
+        entity.setPercentOff(domain.getPercentOff().orElse(null));
 
-        entity.setStartDate(domain.getStart_date());
-        entity.setEndDate(domain.getEnd_date());
+        entity.setStartDate(domain.getStart_date().orElse(null));
+        entity.setEndDate(domain.getEnd_date().orElse(null));
 
         entity.setMaxUsers(domain.getMax_users());
 
@@ -85,14 +85,11 @@ public class CouponsMapper {
 
         CouponPromoType type = CouponPromoType.valueOf(entity.getType().name());
 
-        Optional<Money> amountOff = entity.getAmountOff().flatMap(value ->
-                entity.getAmountOffCurrency().map(currency ->
-                        Money.of(DomainCurrency.valueOf(currency), BigDecimal.valueOf(value), currencySpec)));
+        Optional<Money> amountOff = Optional.of(Money.of(DomainCurrency.valueOf(entity.getAmountOffCurrency()), BigDecimal.valueOf(entity.getAmountOff()), currencySpec));
 
-        Optional<Long> percentOff = entity.getPercentOff().map(Double::longValue);
+        Optional<Double> percentOff = Optional.ofNullable(entity.getPercentOff());
 
-        List<DomainCurrency> currenciesAllowed = entity.getCurrenciesAllowed() == null ? null
-                : entity.getCurrenciesAllowed().stream()
+        List<DomainCurrency> currenciesAllowed = entity.getCurrenciesAllowed().stream()
                         .map(currency -> DomainCurrency.valueOf(currency.name()))
                         .toList();
 
@@ -103,8 +100,8 @@ public class CouponsMapper {
                 type,
                 amountOff,
                 percentOff,
-                entity.getStartDate(),
-                entity.getEndDate(),
+                Optional.ofNullable(entity.getStartDate()),
+                Optional.ofNullable(entity.getEndDate()),
                 entity.getMaxUsers(),
                 entity.getTimesUsed(),
                 currenciesAllowed,

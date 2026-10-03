@@ -70,7 +70,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
 
     private Coupons buildActivePercentageCoupon(String code, int percent) {
         Coupons coupon = Coupons.createNew(code, code + " PROMO", CouponPromoType.PERCENTAGE, 100)
-                .withPercentOff((long) percent)
+                .withPercentOff((double) percent)
                 .withStartDate(new Date(System.currentTimeMillis() - 86400000L))
                 .withEndDate(new Date(System.currentTimeMillis() + 86400000L))
                 .withTimesUsed(10)
@@ -108,7 +108,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
     @And("inactive promotion {string} exists")
     public void inactivePromotionExists(String code) {
         currentCoupon = Coupons.createNew(code, code + " PROMO", CouponPromoType.PERCENTAGE, 100)
-                .withPercentOff(20L)
+                .withPercentOff(20.0)
                 .withTimesUsed(0);
         currentCoupon.pullUncommittedEvents();
         Mockito.when(mockedCouponRepo.findCouponById(currentCoupon.getId())).thenReturn(Mono.just(currentCoupon));
@@ -117,7 +117,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
     @And("expired promotion {string} exists")
     public void expiredPromotionExists(String code) {
         currentCoupon = Coupons.createNew(code, code + " PROMO", CouponPromoType.PERCENTAGE, 100)
-                .withPercentOff(15L)
+                .withPercentOff(15.0)
                 .withStartDate(new Date(System.currentTimeMillis() - 172800000L))
                 .withEndDate(new Date(System.currentTimeMillis() - 86400000L))
                 .withActiveStatus(true)
@@ -129,7 +129,7 @@ public class promotion_application_management_feature extends ApplicationTestDat
     @And("promotion {string} at usage limit exists")
     public void promotionAtUsageLimitExists(String code) {
         currentCoupon = Coupons.createNew(code, code + " PROMO", CouponPromoType.PERCENTAGE, 50)
-                .withPercentOff(10L)
+                .withPercentOff(10.0)
                 .withActiveStatus(true)
                 .withTimesUsed(50);
         currentCoupon.pullUncommittedEvents();

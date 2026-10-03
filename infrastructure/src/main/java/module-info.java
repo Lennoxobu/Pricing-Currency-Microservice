@@ -39,6 +39,7 @@ module infrastructure {
     requires com.fasterxml.jackson.annotation;
     requires org.reactivestreams;
     requires spring.tx;
+    requires jakarta.annotation;
 
 
 }

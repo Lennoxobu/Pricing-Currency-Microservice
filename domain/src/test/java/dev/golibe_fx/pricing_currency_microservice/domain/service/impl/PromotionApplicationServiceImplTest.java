@@ -72,14 +72,14 @@ public class PromotionApplicationServiceImplTest {
         // "SUMMER2024" → 6 letters + 4 digits ✓; "SUMMER SALE!" ≥ 3 valid chars ✓
         // times_used(10) < max_users(100) ✓; dates bracket today ✓
         validSpecCoupon = Coupons.createNew("SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
-                .withPercentOff(20L)
+                .withPercentOff(20.0)
                 .withStartDate(new Date(System.currentTimeMillis() - 86400000L))
                 .withEndDate(new Date(System.currentTimeMillis() + 86400000L))
                 .withTimesUsed(10);
         validSpecCoupon.pullUncommittedEvents();
 
         activeValidCoupon = Coupons.createNew("SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
-                .withPercentOff(20L)
+                .withPercentOff(20.0)
                 .withStartDate(new Date(System.currentTimeMillis() - 86400000L))
                 .withEndDate(new Date(System.currentTimeMillis() + 86400000L))
                 .withTimesUsed(10)
@@ -198,12 +198,12 @@ public class PromotionApplicationServiceImplTest {
             // Coupons.withAmountOff(null) uses Optional.of(null) internally — always pass non-null amountOff
             Coupons result = service.createCouponWithConfiguration(
                     "SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE,
-                    Optional.of(gbpMoney), Optional.of(20L),
+                    Optional.of(gbpMoney), Optional.of(20.0),
                     Optional.of(start), Optional.of(end),
                     100, List.of(DomainCurrency.GBP, DomainCurrency.USD));
 
             assertThat(result.getCode()).isEqualTo("SUMMER2024");
-            assertThat(result.getPercentOff()).isPresent().contains(20L);
+            assertThat(result.getPercentOff()).isPresent().contains(20.0);
             assertThat(result.getAmountOff()).isPresent();
         }
 
@@ -216,11 +216,11 @@ public class PromotionApplicationServiceImplTest {
 
             Coupons result = service.createCouponWithConfiguration(
                     "SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE,
-                    Optional.of(gbpMoney), Optional.of(15L),
+                    Optional.of(gbpMoney), Optional.of(15.0),
                     Optional.of(start), Optional.of(end),
                     100, List.of(DomainCurrency.GBP));
 
-            assertThat(result.getPercentOff()).isPresent().contains(15L);
+            assertThat(result.getPercentOff()).isPresent().contains(15.0);
             assertThat(result.getAmountOff()).isPresent();
         }
 
@@ -229,7 +229,7 @@ public class PromotionApplicationServiceImplTest {
         void shouldThrowIllegalArgumentExceptionWhenCurrencyIsNotAllowed() {
             assertThatThrownBy(() -> service.createCouponWithConfiguration(
                     "SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE,
-                    Optional.empty(), Optional.of(20L),
+                    Optional.empty(), Optional.of(20.0),
                     Optional.empty(), Optional.empty(),
                     100, List.of(DomainCurrency.GBP, DomainCurrency.CAD)))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -243,7 +243,7 @@ public class PromotionApplicationServiceImplTest {
             Date pastDate = new Date(System.currentTimeMillis() - 86400000L);
             assertThatThrownBy(() -> service.createCouponWithConfiguration(
                     "SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE,
-                    Optional.of(gbpMoney), Optional.of(20L),
+                    Optional.of(gbpMoney), Optional.of(20.0),
                     Optional.of(new Date(System.currentTimeMillis() - 172800000L)),
                     Optional.of(pastDate),
                     100, List.of()))
@@ -295,9 +295,9 @@ public class PromotionApplicationServiceImplTest {
 
             // Coupons.withAmountOff(null) uses Optional.of(null) internally — pass non-null amountOff
             Coupons result = service.updateCouponConfiguration(
-                    validSpecCoupon, gbpMoney, 30L, start, end, List.of(DomainCurrency.GBP));
+                    validSpecCoupon, gbpMoney, 30.0, start, end, List.of(DomainCurrency.GBP));
 
-            assertThat(result.getPercentOff()).isPresent().contains(30L);
+            assertThat(result.getPercentOff()).isPresent().contains(30.0);
         }
 
         @Test
@@ -307,7 +307,7 @@ public class PromotionApplicationServiceImplTest {
             Date end   = new Date(System.currentTimeMillis() + 86400000L);
 
             assertThatThrownBy(() -> service.updateCouponConfiguration(
-                    validSpecCoupon, gbpMoney, 20L, start, end, List.of(DomainCurrency.CAD)))
+                    validSpecCoupon, gbpMoney, 20.0, start, end, List.of(DomainCurrency.CAD)))
                     .isInstanceOf(PromoNotValidException.class)
                     .hasMessageContaining("CAD");
         }
@@ -320,7 +320,7 @@ public class PromotionApplicationServiceImplTest {
             Date olderDate = new Date(System.currentTimeMillis() - 172800000L);
 
             assertThatThrownBy(() -> service.updateCouponConfiguration(
-                    validSpecCoupon, gbpMoney, 20L, olderDate, pastDate, List.of()))
+                    validSpecCoupon, gbpMoney, 20.0, olderDate, pastDate, List.of()))
                     .isInstanceOf(PromoNotValidException.class);
         }
 
@@ -328,7 +328,7 @@ public class PromotionApplicationServiceImplTest {
         @DisplayName("Should throw NullPointerException when originalCoupon is null")
         void shouldThrowNullPointerExceptionWhenOriginalCouponIsNull() {
             assertThatThrownBy(() -> service.updateCouponConfiguration(
-                    null, null, 20L, null, null, List.of()))
+                    null, null, 20.0, null, null, List.of()))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -336,7 +336,7 @@ public class PromotionApplicationServiceImplTest {
         @DisplayName("Should throw NullPointerException when allowedCurrencies is null")
         void shouldThrowNullPointerExceptionWhenAllowedCurrenciesIsNull() {
             assertThatThrownBy(() -> service.updateCouponConfiguration(
-                    validSpecCoupon, null, 20L, null, null, null))
+                    validSpecCoupon, null, 20.0, null, null, null))
                     .isInstanceOf(NullPointerException.class);
         }
     }
@@ -531,13 +531,40 @@ public class PromotionApplicationServiceImplTest {
         void shouldReturnPriceAfterPercentageDiscount() {
             // activeValidCoupon has percentOff=20; baseAmount=1000 GBP → 1000 - 200 = 800
             Coupons percentCoupon = Coupons.createNew("SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
-                    .withPercentOff(20L);
+                    .withPercentOff(20.0);
             percentCoupon.pullUncommittedEvents();
 
             Money result = service.calculateDiscount(percentCoupon, gbpMoney);
 
             assertThat(result.getCurrency()).isEqualTo(DomainCurrency.GBP);
             assertThat(result.getValue()).isEqualByComparingTo(new BigDecimal("800"));
+        }
+
+        @Test
+        @DisplayName("Should honour a fractional percentage discount without truncating it")
+        void shouldHonourFractionalPercentageDiscount() {
+            // percentOff=12.5; baseAmount=1000 GBP -> 1000 - 125 = 875
+            Coupons fractionalPercentCoupon = Coupons.createNew("SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
+                    .withPercentOff(12.5);
+            fractionalPercentCoupon.pullUncommittedEvents();
+
+            Money result = service.calculateDiscount(fractionalPercentCoupon, gbpMoney);
+
+            assertThat(result.getCurrency()).isEqualTo(DomainCurrency.GBP);
+            assertThat(result.getValue()).isEqualByComparingTo(new BigDecimal("875"));
+        }
+
+        @Test
+        @DisplayName("Should keep the decimal places of a percentage that does not divide evenly")
+        void shouldKeepDecimalPlacesOfUnevenPercentage() {
+            // percentOff=33.33; baseAmount=1000 GBP -> 1000 - 333.3 = 666.7
+            Coupons unevenPercentCoupon = Coupons.createNew("SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
+                    .withPercentOff(33.33);
+            unevenPercentCoupon.pullUncommittedEvents();
+
+            Money result = service.calculateDiscount(unevenPercentCoupon, gbpMoney);
+
+            assertThat(result.getValue()).isEqualByComparingTo(new BigDecimal("666.7"));
         }
 
         @Test
@@ -594,7 +621,7 @@ public class PromotionApplicationServiceImplTest {
         void shouldThrowIllegalArgumentExceptionWhenBaseAmountIsZero() {
             Money zeroMoney = Money.of(DomainCurrency.GBP, 0L, currencyAllowedSpec);
             Coupons coupon = Coupons.createNew("SUMMER2024", "SUMMER SALE!", CouponPromoType.PERCENTAGE, 100)
-                    .withPercentOff(20L);
+                    .withPercentOff(20.0);
             coupon.pullUncommittedEvents();
 
             assertThatThrownBy(() -> service.calculateDiscount(coupon, zeroMoney))

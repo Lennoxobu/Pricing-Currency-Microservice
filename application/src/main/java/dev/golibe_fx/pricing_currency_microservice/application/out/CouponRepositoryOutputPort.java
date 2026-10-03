@@ -8,6 +8,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Date;
 
 /**
@@ -53,7 +54,7 @@ public interface CouponRepositoryOutputPort {
      * @param domainCurrency the currency to filter by
      * @return Flux emitting the matching coupons
      */
-    Flux<Coupons> findCouponsForCurrency(DomainCurrency domainCurrency);
+    Flux<Coupons> findCouponsForCurrencies (Collection<DomainCurrency> domainCurrency);
 
     /**
      * Finds all coupons expiring within the given number of days.

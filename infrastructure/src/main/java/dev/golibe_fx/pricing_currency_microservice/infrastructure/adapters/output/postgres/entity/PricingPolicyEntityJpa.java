@@ -1,10 +1,8 @@
 package dev.golibe_fx.pricing_currency_microservice.infrastructure.adapters.output.postgres.entity;
 
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.annotation.Nullable;
+import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -47,15 +45,18 @@ public class PricingPolicyEntityJpa {
     private int votePriceStepQty;
 
     @Column(name = "voteprice_cap")
-    private Optional<Integer> votePriceCapQty;
+    @Nullable
+    private Integer votePriceCapQty;
 
 
     private String moneyCurrency;
     private String moneyValue;
 
 
+    @Nullable
+    private UUID couponId;
 
-    private Optional<UUID> couponId;
+    @Enumerated(EnumType.STRING)
     private Status status;
 
 

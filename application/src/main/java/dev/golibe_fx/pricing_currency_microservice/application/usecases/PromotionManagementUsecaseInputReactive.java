@@ -5,6 +5,7 @@ import dev.golibe_fx.pricing_currency_microservice.domain.vo.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,7 @@ public interface PromotionManagementUsecaseInputReactive {
      * @param name display name of the coupon
      * @param type the promotional type of the coupon
      * @param amountOff optional fixed discount amount
-     * @param percentOff optional percentage discount
+     * @param percentOff optional percentage discount, such as 12.5 for 12.5%
      * @param startDate optional activation start date
      * @param endDate optional expiration end date
      * @param maxUsers maximum number of users who can use this coupon
@@ -55,7 +56,7 @@ public interface PromotionManagementUsecaseInputReactive {
      * @return Mono emitting the created coupon
      */
     Mono<Coupons> createCouponWithConfiguration(String code, String name, CouponPromoType type,
-                                                Optional<Money> amountOff, Optional<Long> percentOff,
+                                                Optional<Money> amountOff, Optional<Double> percentOff,
                                                 Optional<Date> startDate, Optional<Date> endDate,
                                                 int maxUsers, List<DomainCurrency> allowedCurrencies);
 
@@ -69,13 +70,13 @@ public interface PromotionManagementUsecaseInputReactive {
      *
      * @param couponId the coupon identifier
      * @param amountOff new fixed amount discount
-     * @param percentOff new percentage discount
+     * @param percentOff new percentage discount, such as 12.5 for 12.5%
      * @param startDate new activation start date
      * @param endDate new expiration end date
      * @param allowedCurrencies new list of allowed currencies
      * @return Mono emitting the updated coupon
      */
-    Mono<Coupons> updateCouponConfiguration(CouponId couponId, Money amountOff, Long percentOff,
+    Mono<Coupons> updateCouponConfiguration(CouponId couponId, Money amountOff, Double percentOff,
                                             Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies);
 
     // ========== Coupon Activation ==========
@@ -144,10 +145,10 @@ public interface PromotionManagementUsecaseInputReactive {
     /**
      * Retrieves all coupons valid for a specific currency.
      *
-     * @param domainCurrency the currency to filter by
+     * @param domainCurrencies  the currency to filter by
      * @return Flux emitting all coupons valid for the specified currency
      */
-    Flux<Coupons> findCouponsForCurrency(DomainCurrency domainCurrency);
+    Flux<Coupons> findCouponsForCurrencies (Collection<DomainCurrency> domainCurrencies );
 
     /**
      * Retrieves all coupons in the system.

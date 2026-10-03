@@ -18,6 +18,7 @@ import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Date;
 import java.util.function.Supplier;
 
@@ -71,8 +72,10 @@ public class CouponPersistenceAdapter implements CouponRepositoryOutputPort {
     }
 
     @Override
-    public Flux<Coupons> findCouponsForCurrency(DomainCurrency domainCurrency) {
-        return blocking (() -> couponsRepository.findAllByCurrency(CouponsEntityJpa.DomainCurrency.valueOf(domainCurrency.name())))
+    public Flux<Coupons> findCouponsForCurrencies (Collection<DomainCurrency> domainCurrencies ) {
+        return blocking (() -> couponsRepository.findAllByAllowedCurrencyIn(domainCurrencies.stream()
+                .map(domainCurrency ->  CouponsEntityJpa.DomainCurrency.valueOf(domainCurrency.name()))
+                .toList()))
                 .flatMapMany(entityList -> Flux.fromIterable(entityList)
                         .map( CouponsMapper::toDomain ));
     }
@@ -101,21 +104,30 @@ public class CouponPersistenceAdapter implements CouponRepositoryOutputPort {
 
     @Override
     public Mono<Coupons> save(Coupons domain) {
-        return Mono.fromCallable(() ->
-                        txTemplate.execute((transactionStatus ) -> couponsRepository.save(CouponsMapper.toJpaEntity(domain)))
+           return Mono.defer(() ->
+                        Mono.fromCallable(() ->
+                                txTemplate.execute(status ->
+                                        couponsRepository.save(CouponsMapper.toJpaEntity(domain))
+                                )
+                        )
                 )
-
                 .subscribeOn(Schedulers.boundedElastic())
-                .onErrorMap(DataIntegrityViolationException.class , error -> new DuplicateKeyException("Coupon uniqueness violation: " + error.getMessage(), error) )
-                .flatMap(jpaEntity -> {
 
-                    if (jpaEntity == null ) {
-                        return Mono.error(new IllegalStateException("Transaction returned null entity when saving Coupon " + domain.getId()));
+                // Translate specific unique / integrity failures first
+                .onErrorMap(DataIntegrityViolationException.class,
+                        ex -> new DuplicateKeyException("UserProfile uniqueness violation: " + ex.getMessage(), ex))
+
+                // Continue the normal happy path mapping
+                .flatMap(savedEntity -> {
+                    if (savedEntity == null) {
+                        return Mono.error(new IllegalStateException(
+                                "Transaction returned null entity when saving UserProfile " + domain.getId()));
                     }
+                    return Mono.just(CouponsMapper.toDomain(savedEntity));
+                })
 
-
-                    return Mono.just(CouponsMapper.toDomain(jpaEntity));
-                });
+                // (Optional) further refinement for other low-level exceptions can go here
+                ;
     }
 
     @Override

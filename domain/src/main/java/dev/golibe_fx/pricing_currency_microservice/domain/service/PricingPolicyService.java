@@ -109,14 +109,14 @@ public interface PricingPolicyService {
      * the specified date range and restricted to the allowed currencies.
      *
      * @param policy the pricing policy to which the coupon applies
-     * @param percentOff the percentage discount (0-100)
+     * @param percentOff the percentage discount as a percentage value in the range 0-100, such as 12.5 for 12.5%
      * @param startDate the date when the coupon becomes valid
      * @param endDate the date when the coupon expires
      * @param allowedCurrencies list of currencies in which the coupon can be applied
      * @return the pricing policy with the coupon applied
      */
 
-    public PricingPolicy createCouponAndApplyCoupon (PricingPolicy policy,String couponCode , String couponName,  Integer percentOff, Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies);
+    public PricingPolicy createCouponAndApplyCoupon (PricingPolicy policy,String couponCode , String couponName,  Double percentOff, Date startDate, Date endDate, List<DomainCurrency> allowedCurrencies);
 
 
     /**
